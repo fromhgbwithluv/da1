@@ -1,6 +1,6 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { url } from '../utils/url';
+import Layout from "../layouts/Layout.astro";
+import { url } from "../utils/url";
 
 interface Leader {
   name: string;
@@ -14,49 +14,49 @@ interface Leader {
 
 const leaders: Leader[] = [
   {
-    name: 'Hoàng Gia Bảo',
-    badgeRole: 'DEVELOPER',
-    role: 'Developer',
-    initials: 'HGB',
-    avatar: '/images/founders/hoang-gia-bao.jpg',
-    bio: 'Phụ trách lập trình giao diện và tính năng cốt lõi trên nền tảng TopSiVi, tối ưu trải nghiệm người dùng và quy trình tìm việc – ứng tuyển cho sinh viên.',
-    tags: ['Developer', 'Frontend', 'UI/UX'],
+    name: "Hoàng Gia Bảo",
+    badgeRole: "DEVELOPER",
+    role: "Developer",
+    initials: "HGB",
+    avatar: "/images/founders/hoang-gia-bao.jpg",
+    bio: "Phụ trách lập trình giao diện và tính năng cốt lõi trên nền tảng TopSiVi, tối ưu trải nghiệm người dùng và quy trình tìm việc – ứng tuyển cho sinh viên.",
+    tags: ["Developer", "Frontend", "UI/UX"],
   },
   {
-    name: 'Triệu Sỹ Kha',
-    badgeRole: 'DEVELOPER',
-    role: 'Developer',
-    initials: 'TSK',
-    avatar: '/images/founders/trieu-sy-kha.jpg',
-    bio: 'Phụ trách xây dựng logic hệ thống, đồng bộ dữ liệu đám mây và đảm bảo nền tảng TopSiVi vận hành ổn định, nhanh chóng và an toàn.',
-    tags: ['Developer', 'System', 'Database'],
+    name: "Triệu Sỹ Kha",
+    badgeRole: "DEVELOPER",
+    role: "Developer",
+    initials: "TSK",
+    avatar: "/images/founders/trieu-sy-kha.jpg",
+    bio: "Phụ trách xây dựng logic hệ thống, đồng bộ dữ liệu đám mây và đảm bảo nền tảng TopSiVi vận hành ổn định, nhanh chóng và an toàn.",
+    tags: ["Developer", "System", "Database"],
   },
   {
-    name: 'Phạm Thanh Lộc',
-    badgeRole: 'LEADER',
-    role: 'Team Leader',
-    initials: 'PTL',
-    avatar: '/images/founders/pham-thanh-loc.jpg',
-    bio: 'Dẫn dắt đội ngũ phát triển, điều phối tiến độ và định hướng sản phẩm TopSiVi theo đúng sứ mệnh minh bạch, bảo vệ quyền lợi ứng viên sinh viên.',
-    tags: ['Leader', 'Điều phối', 'Định hướng'],
+    name: "Phạm Thanh Lộc",
+    badgeRole: "LEADER",
+    role: "Team Leader",
+    initials: "PTL",
+    avatar: "/images/founders/pham-thanh-loc.jpg",
+    bio: "Dẫn dắt đội ngũ phát triển, điều phối tiến độ và định hướng sản phẩm TopSiVi theo đúng sứ mệnh minh bạch, bảo vệ quyền lợi ứng viên sinh viên.",
+    tags: ["Leader", "Điều phối", "Định hướng"],
   },
   {
-    name: 'Nguyễn Khắc Gia Kiên',
-    badgeRole: 'CONTENT',
-    role: 'Content',
-    initials: 'NGK',
-    avatar: '/images/founders/nguyen-khac-gia-kien.jpg',
-    bio: 'Phụ trách chuẩn hóa thông tin tuyển dụng, CV, Portfolio và lên lộ trình ôn tập cho từng sinh viên.',
-    tags: ['Content', 'CV & Portfolio', 'Lộ trình'],
+    name: "Nguyễn Khắc Gia Kiên",
+    badgeRole: "CONTENT",
+    role: "Content",
+    initials: "NGK",
+    avatar: "/images/founders/nguyen-khac-gia-kien.jpg",
+    bio: "Phụ trách chuẩn hóa thông tin tuyển dụng, CV, Portfolio và lên lộ trình ôn tập cho từng sinh viên.",
+    tags: ["Content", "CV & Portfolio", "Lộ trình"],
   },
   {
-    name: 'Nguyễn Gia Minh',
-    badgeRole: 'CONTENT',
-    role: 'Content',
-    initials: 'NGM',
-    avatar: null,
-    bio: 'Phụ trách sáng tạo nội dung truyền thông trên các kênh mạng xã hội, kết nối cộng đồng sinh viên và lan tỏa giá trị của TopSiVi tới các trường ĐH/CĐ.',
-    tags: ['Content', 'Truyền thông', 'Cộng đồng'],
+    name: "Nguyễn Gia Minh",
+    badgeRole: "CONTENT",
+    role: "Content",
+    initials: "NGM",
+    avatar: "/images/founders/nguyen-gia-minh.jpg",
+    bio: "Phụ trách sáng tạo nội dung truyền thông trên các kênh mạng xã hội, kết nối cộng đồng sinh viên và lan tỏa giá trị của TopSiVi tới các trường ĐH/CĐ.",
+    tags: ["Content", "Truyền thông", "Cộng đồng"],
   },
 ];
 ---
@@ -77,7 +77,8 @@ const leaders: Leader[] = [
           </span>
         </div>
         <h1 class="font-display text-3xl font-extrabold text-obsidian-900 sm:text-5xl tracking-tight leading-tight">
-          Trao niềm tin • <span class="bg-mint px-2.5 rounded-xl">Nhận tài lộc</span>
+          Trao niềm tin •{" "}
+          <span class="bg-mint px-2.5 rounded-xl">Nhận tài lộc</span>
         </h1>
         <p class="mt-4 text-sm sm:text-base text-obsidian-700 leading-relaxed">
           TopSiVi được sinh ra nhằm giải quyết triệt để vấn đề nhức nhối nhất của sinh viên khi tìm việc: <strong>bẫy lừa đảo, đa cấp trá hình và thu tiền cọc bất hợp pháp</strong>.
@@ -108,7 +109,8 @@ const leaders: Leader[] = [
             Cam kết 0 đồng cọc
           </h3>
           <p class="text-xs sm:text-sm text-obsidian-700 leading-relaxed">
-            Tuyệt đối không thu bất kỳ khoản phí nào từ sinh viên dưới mọi hình thức: không phí hồ sơ, không phí đào tạo, không tiền cọc đồng phục.
+            Tuyệt đối không thu bất kỳ khoản phí nào từ sinh viên dưới mọi hình
+            thức: không phí hồ sơ, không phí đào tạo, không tiền cọc đồng phục.
           </p>
         </div>
 
@@ -120,7 +122,9 @@ const leaders: Leader[] = [
             100% Doanh nghiệp xác thực
           </h3>
           <p class="text-xs sm:text-sm text-obsidian-800 leading-relaxed">
-            Mọi nhà tuyển dụng trên TopSiVi đều phải cung cấp mã số thuế, địa chỉ trụ sở thực tế và người liên hệ rõ ràng trước khi được phép đăng tin.
+            Mọi nhà tuyển dụng trên TopSiVi đều phải cung cấp mã số thuế, địa
+            chỉ trụ sở thực tế và người liên hệ rõ ràng trước khi được phép đăng
+            tin.
           </p>
         </div>
 
@@ -132,7 +136,9 @@ const leaders: Leader[] = [
             Phân tầng đúng năng lực
           </h3>
           <p class="text-xs sm:text-sm text-obsidian-700 leading-relaxed">
-            Chia tách công việc khoa học theo 3 lộ trình: Part-time linh hoạt (Năm 1–2), Thực tập sinh có dấu mộc (Năm 3–4), và Fresher chuyên nghiệp.
+            Chia tách công việc khoa học theo 3 lộ trình: Part-time linh hoạt
+            (Năm 1–2), Thực tập sinh có dấu mộc (Năm 3–4), và Fresher chuyên
+            nghiệp.
           </p>
         </div>
       </div>
@@ -150,7 +156,8 @@ const leaders: Leader[] = [
           5 thành viên cốt cán kiến tạo TopSiVi
         </h2>
         <p class="mt-2 text-xs sm:text-sm text-obsidian-700 leading-relaxed">
-          Kết hợp giữa tư duy sản phẩm công nghệ và khát vọng mang lại môi trường khởi đầu sự nghiệp lành mạnh cho sinh viên Việt Nam.
+          Kết hợp giữa tư duy sản phẩm công nghệ và khát vọng mang lại môi
+          trường khởi đầu sự nghiệp lành mạnh cho sinh viên Việt Nam.
         </p>
       </div>
 
@@ -172,8 +179,18 @@ const leaders: Leader[] = [
                       class="flex h-full w-full flex-col items-center justify-center rounded-2xl bg-alabaster-200/80 text-obsidian-800 border-2 border-dashed border-obsidian-900/35"
                       title={`${leader.name} (Chưa cập nhật ảnh)`}
                     >
-                      <svg class="h-7 w-7 text-obsidian-700/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      <svg
+                        class="h-7 w-7 text-obsidian-700/70"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.8"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
                       </svg>
                       <span class="font-mono text-[10px] font-bold tracking-wider text-obsidian-900 mt-0.5">
                         {leader.initials}
@@ -219,7 +236,8 @@ const leaders: Leader[] = [
               Đồng hành cùng TopSiVi
             </h3>
             <p class="mt-2 text-xs sm:text-sm text-obsidian-800 leading-relaxed">
-              Chúng tôi luôn mở rộng cơ hội hợp tác cùng các CLB sinh viên, Phòng Quan hệ Doanh nghiệp các trường ĐH và nhà tuyển dụng uy tín.
+              Chúng tôi luôn mở rộng cơ hội hợp tác cùng các CLB sinh viên,
+              Phòng Quan hệ Doanh nghiệp các trường ĐH và nhà tuyển dụng uy tín.
             </p>
           </div>
 
@@ -250,35 +268,61 @@ const leaders: Leader[] = [
               Thông tin liên hệ & Hỗ trợ sinh viên
             </h2>
             <p class="mt-2 text-xs sm:text-sm text-obsidian-700 leading-relaxed">
-              Nếu bạn cần hỗ trợ về quy trình ứng tuyển, báo cáo tin tuyển dụng vi phạm hoặc thảo luận hợp tác doanh nghiệp, hãy kết nối ngay với chúng tôi.
+              Nếu bạn cần hỗ trợ về quy trình ứng tuyển, báo cáo tin tuyển dụng
+              vi phạm hoặc thảo luận hợp tác doanh nghiệp, hãy kết nối ngay với
+              chúng tôi.
             </p>
           </div>
 
           <div class="space-y-4 text-xs sm:text-sm">
             <div class="rounded-2xl border border-obsidian-900/15 bg-alabaster-50 p-5">
-              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">Hotline sinh viên 24/7</span>
-              <a href="tel:18006767" class="font-display text-lg font-extrabold text-obsidian-900 hover:underline mt-0.5 block">
+              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">
+                Hotline sinh viên 24/7
+              </span>
+              <a
+                href="tel:18006767"
+                class="font-display text-lg font-extrabold text-obsidian-900 hover:underline mt-0.5 block"
+              >
                 1800 6767
               </a>
-              <span class="text-xs text-obsidian-600">Miễn phí cước gọi hỗ trợ sinh viên các trường</span>
+              <span class="text-xs text-obsidian-600">
+                Miễn phí cước gọi hỗ trợ sinh viên các trường
+              </span>
             </div>
 
             <div class="rounded-2xl border border-obsidian-900/15 bg-alabaster-50 p-5">
-              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">Email điều hành & Hợp tác</span>
-              <a href="mailto:admin@wherejourneybegins.web.id" class="font-mono text-sm font-bold text-obsidian-900 hover:underline mt-1 block">
+              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">
+                Email điều hành & Hợp tác
+              </span>
+              <a
+                href="mailto:admin@wherejourneybegins.web.id"
+                class="font-mono text-sm font-bold text-obsidian-900 hover:underline mt-1 block"
+              >
                 admin@wherejourneybegins.web.id
               </a>
             </div>
 
             <div class="rounded-2xl border border-obsidian-900/15 bg-alabaster-50 p-5 space-y-2">
-              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">Văn phòng điều hành</span>
+              <span class="font-mono text-[10px] uppercase font-bold text-obsidian-600 block">
+                Văn phòng điều hành
+              </span>
               <div>
-                <strong class="text-obsidian-900 font-bold block">HÀ NỘI:</strong>
-                <span class="text-obsidian-700">Tầng 8, Tòa nhà TopSiVi Tower, Phố Duy Tân, Quận Cầu Giấy, Hà Nội.</span>
+                <strong class="text-obsidian-900 font-bold block">
+                  HÀ NỘI:
+                </strong>
+                <span class="text-obsidian-700">
+                  Tầng 8, Tòa nhà TopSiVi Tower, Phố Duy Tân, Quận Cầu Giấy, Hà
+                  Nội.
+                </span>
               </div>
               <div>
-                <strong class="text-obsidian-900 font-bold block">TP. HỒ CHÍ MINH:</strong>
-                <span class="text-obsidian-700">Tầng 12, Landmark Plus, Điện Biên Phủ, Quận Bình Thạnh, TP. Hồ Chí Minh.</span>
+                <strong class="text-obsidian-900 font-bold block">
+                  TP. HỒ CHÍ MINH:
+                </strong>
+                <span class="text-obsidian-700">
+                  Tầng 12, Landmark Plus, Điện Biên Phủ, Quận Bình Thạnh, TP. Hồ
+                  Chí Minh.
+                </span>
               </div>
             </div>
           </div>
@@ -290,13 +334,20 @@ const leaders: Leader[] = [
               Gửi yêu cầu hỗ trợ trực tuyến
             </span>
             <p class="text-xs text-obsidian-600 mt-1">
-              Chúng tôi sẽ phản hồi qua email hoặc số điện thoại trong vòng tối đa 2 giờ làm việc.
+              Chúng tôi sẽ phản hồi qua email hoặc số điện thoại trong vòng tối
+              đa 2 giờ làm việc.
             </p>
           </div>
 
-          <form class="space-y-4 text-xs" onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Yêu cầu của bạn đã được gửi đến ban quản trị TopSiVi.');">
+          <form
+            class="space-y-4 text-xs"
+            onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Yêu cầu của bạn đã được gửi đến ban quản trị TopSiVi.');"
+          >
             <div>
-              <label for="contact-name" class="block font-semibold text-obsidian-800 mb-1.5">
+              <label
+                for="contact-name"
+                class="block font-semibold text-obsidian-800 mb-1.5"
+              >
                 Họ và tên của bạn *
               </label>
               <input
@@ -310,7 +361,10 @@ const leaders: Leader[] = [
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="contact-email" class="block font-semibold text-obsidian-800 mb-1.5">
+                <label
+                  for="contact-email"
+                  class="block font-semibold text-obsidian-800 mb-1.5"
+                >
                   Email liên hệ *
                 </label>
                 <input
@@ -322,7 +376,10 @@ const leaders: Leader[] = [
                 />
               </div>
               <div>
-                <label for="contact-phone" class="block font-semibold text-obsidian-800 mb-1.5">
+                <label
+                  for="contact-phone"
+                  class="block font-semibold text-obsidian-800 mb-1.5"
+                >
                   Số điện thoại
                 </label>
                 <input
@@ -335,23 +392,37 @@ const leaders: Leader[] = [
             </div>
 
             <div>
-              <label for="contact-topic" class="block font-semibold text-obsidian-800 mb-1.5">
+              <label
+                for="contact-topic"
+                class="block font-semibold text-obsidian-800 mb-1.5"
+              >
                 Chủ đề cần hỗ trợ *
               </label>
               <select
                 id="contact-topic"
                 class="w-full rounded-xl border border-obsidian-900/20 bg-alabaster-100/60 px-3.5 py-2.5 text-xs text-obsidian-900 focus:border-obsidian-900 focus:outline-none"
               >
-                <option value="student-help">Hỗ trợ ứng tuyển / tìm việc cho sinh viên</option>
-                <option value="report-job">Báo cáo tin tuyển dụng có dấu hiệu vi phạm</option>
-                <option value="company-partnership">Hợp tác đăng tin & nâng cấp tài khoản doanh nghiệp</option>
-                <option value="university-cooperation">Hợp tác liên kết ngày hội việc làm Đại học</option>
+                <option value="student-help">
+                  Hỗ trợ ứng tuyển / tìm việc cho sinh viên
+                </option>
+                <option value="report-job">
+                  Báo cáo tin tuyển dụng có dấu hiệu vi phạm
+                </option>
+                <option value="company-partnership">
+                  Hợp tác đăng tin & nâng cấp tài khoản doanh nghiệp
+                </option>
+                <option value="university-cooperation">
+                  Hợp tác liên kết ngày hội việc làm Đại học
+                </option>
                 <option value="other">Chủ đề khác</option>
               </select>
             </div>
 
             <div>
-              <label for="contact-message" class="block font-semibold text-obsidian-800 mb-1.5">
+              <label
+                for="contact-message"
+                class="block font-semibold text-obsidian-800 mb-1.5"
+              >
                 Nội dung tin nhắn *
               </label>
               <textarea
