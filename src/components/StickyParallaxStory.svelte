@@ -359,11 +359,11 @@
   });
 </script>
 
+<div id="cau-chuyen-topsivi">
 <!-- ======================================================================= -->
 <!-- DESKTOP INTERACTIVE 3-ACT PARALLAX + ARTCRAFT ORBITAL CTA FINALE        -->
 <!-- ======================================================================= -->
 <section
-  id="cau-chuyen-topsivi"
   bind:this={trackEl}
   class="{isDesktopParallax ? 'hidden lg:block' : 'hidden'} relative w-full bg-obsidian-900 text-alabaster-50 select-none"
   style="height: 580vh; max-height: 6200px;"
@@ -1011,4 +1011,5 @@
       </div>
     </div>
   </section>
+</div>
 </div>
