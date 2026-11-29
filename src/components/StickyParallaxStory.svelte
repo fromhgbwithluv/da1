@@ -125,6 +125,58 @@
   let ambientOrbitDeg = $state(0);
   let isHoveringOrbitCard = false;
 
+  // Mobile Idea 1: Swipeable Flashcard Stack for Act 1 + 3D Flip Cards for Act 2
+  let mobileDeckOrder = $state<number[]>([0, 1, 2]);
+  let flashDragX = $state(0);
+  let isFlashDragging = $state(false);
+  let isFlashFlinging = $state(false);
+  let flashFlingDir = $state<1 | -1>(-1);
+  let flashStartX = 0;
+
+  function flingTopFlashcard(dir: 1 | -1 = -1) {
+    if (isFlashFlinging) return;
+    isFlashFlinging = true;
+    flashFlingDir = dir;
+    flashDragX = dir * 360;
+    setTimeout(() => {
+      const [first, ...rest] = mobileDeckOrder;
+      mobileDeckOrder = [...rest, first];
+      flashDragX = 0;
+      isFlashFlinging = false;
+    }, 240);
+  }
+
+  function handleFlashTouchStart(e: TouchEvent) {
+    if (isFlashFlinging) return;
+    isFlashDragging = true;
+    flashStartX = e.touches[0]?.clientX ?? 0;
+  }
+
+  function handleFlashTouchMove(e: TouchEvent) {
+    if (!isFlashDragging || isFlashFlinging) return;
+    const x = e.touches[0]?.clientX ?? flashStartX;
+    flashDragX = x - flashStartX;
+  }
+
+  function handleFlashTouchEnd() {
+    if (!isFlashDragging || isFlashFlinging) return;
+    isFlashDragging = false;
+    if (Math.abs(flashDragX) > 65) {
+      flingTopFlashcard(flashDragX < 0 ? -1 : 1);
+    } else {
+      flashDragX = 0;
+    }
+  }
+
+  let mobileFlipped = $state<boolean[]>([false, false, false]);
+  let mobileManualOverride = [false, false, false];
+  let mobileCardEls: (HTMLElement | null)[] = [null, null, null];
+
+  function toggleMobileFlip(idx: number) {
+    mobileManualOverride[idx] = true;
+    mobileFlipped[idx] = !mobileFlipped[idx];
+  }
+
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
   // Reference 1920x1080 stage scaled cleanly to any landscape desktop screen
@@ -279,13 +331,29 @@
       }
     };
 
+    const handleMobileScroll = () => {
+      if (isDesktopParallax) return;
+      const triggerY = window.innerHeight * 0.62;
+      mobileCardEls.forEach((el, idx) => {
+        if (!el || mobileManualOverride[idx]) return;
+        const rect = el.getBoundingClientRect();
+        const shouldFlip = rect.top + rect.height * 0.45 < triggerY;
+        if (mobileFlipped[idx] !== shouldFlip) {
+          mobileFlipped[idx] = shouldFlip;
+        }
+      });
+    };
+
     handleResize();
+    handleMobileScroll();
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("orientationchange", handleResize, { passive: true });
+    window.addEventListener("scroll", handleMobileScroll, { passive: true });
 
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("orientationchange", handleResize);
+      window.removeEventListener("scroll", handleMobileScroll);
       teardown();
     };
   });
@@ -694,56 +762,253 @@
 </section>
 
 <!-- ======================================================================= -->
-<!-- MOBILE / PORTRAIT FALLBACK (Exact original CTA section as before)       -->
+<!-- MOBILE / PORTRAIT EXPERIENCE: IDEA 1 (CAROUSEL + 3D FLIP) + ORIGINAL CTA -->
 <!-- ======================================================================= -->
-<section
-  class="{isDesktopParallax ? 'block lg:hidden' : 'block'} relative border-t border-obsidian-700 bg-obsidian-900 py-20 sm:py-28 text-alabaster-50 overflow-hidden"
->
-  <div
-    class="pointer-events-none absolute inset-0 bg-organic-dots-dark opacity-40"
-  ></div>
-  <div
-    class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-[500px] rounded-full bg-mint/10 blur-3xl"
-  ></div>
+<div class="{isDesktopParallax ? 'block lg:hidden' : 'block'} bg-obsidian-900 text-alabaster-50">
+  <!-- Part 1 & 2: Swipeable Reality Carousel + Auto/Tap 3D Flip Solution Cards -->
+  <section class="relative bg-obsidian-900 bg-organic-grid-dark py-14 px-4 sm:px-6 overflow-hidden">
+    <div class="mx-auto max-w-xl space-y-14">
+      <!-- ACT 1: Thực trạng -->
+      <div class="space-y-4">
+        <div>
+          <span class="inline-block rounded-full border border-mint/40 bg-mint/10 px-3 py-1 font-mono text-[11px] font-bold text-mint mb-2">
+            01 / 03 • THỰC TRẠNG
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight">
+            Sinh viên tìm việc giữa <span class="text-mint">ma trận phân mảnh</span>
+          </h2>
+        </div>
 
-  <div class="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-    <p
-      class="font-mono text-xs font-bold uppercase tracking-widest text-mint mb-3"
-    >
-      SẴN SÀNG BẮT ĐẦU CÙNG TOPSIVI
-    </p>
-    <h2
-      class="font-display text-2xl sm:text-4xl font-extrabold text-alabaster-50 tracking-tight mb-10"
-    >
-      Kết nối sinh viên tài năng & doanh nghiệp minh bạch
-    </h2>
+        <!-- Legacy Logos Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {#each STAGE1_LOGOS as logo}
+            <div class="flex items-center gap-2 rounded-xl border border-obsidian-700 bg-obsidian-800/90 px-3 py-1.5 shrink-0">
+              <div class="h-6 w-6 rounded-md bg-white p-0.5 flex items-center justify-center">
+                <img src={url(logo.src)} alt={logo.name} class="h-full w-full object-contain" />
+              </div>
+              <span class="font-display text-xs font-bold text-alabaster-100">{logo.name}</span>
+            </div>
+          {/each}
+        </div>
 
-    <!-- Dual Action Buttons matching Sketch 5 ("Tìm việc ngay" & "Đăng tuyển ngay") -->
-    <div
-      class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12"
-    >
-      <a
-        href={url("/jobs")}
-        class="group relative inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-mint bg-mint px-8 py-4 font-display text-base sm:text-lg font-extrabold text-obsidian-900 shadow-mint-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-mint-400"
-      >
-        <span>Tìm việc ngay</span>
-        <span
-          class="transition-transform duration-200 group-hover:translate-x-1"
-          >→</span
-        >
-      </a>
+        <!-- Tactile Swipeable Flashcard Stack (Swipe or Tap to fling top card to back) -->
+        <div class="space-y-3 pt-1">
+          <div class="relative mx-auto h-[340px] sm:h-[360px] w-full max-w-[330px]">
+            {#each mobileDeckOrder as postIdx, stackPos (postIdx)}
+              {@const post = STAGE1_POSTS[postIdx]}
+              {@const isTop = stackPos === 0}
+              {@const tx = isTop ? flashDragX : stackPos === 1 ? 10 : -10}
+              {@const ty = isTop ? Math.abs(flashDragX) * 0.04 : stackPos * 10}
+              {@const rot = isTop ? flashDragX * 0.045 : stackPos === 1 ? 3.5 : -3.5}
+              {@const sc = isTop ? 1 : stackPos === 1 ? 0.95 : 0.9}
+              {@const op = isTop && isFlashFlinging ? 0 : isTop ? 1 : stackPos === 1 ? 0.85 : 0.6}
+              <div
+                class="absolute inset-0 rounded-3xl border-2 bg-obsidian-800 p-3 shadow-2xl select-none {isTop
+                  ? 'border-mint/85 cursor-grab active:cursor-grabbing'
+                  : 'border-obsidian-600 pointer-events-none'}"
+                role={isTop ? "button" : undefined}
+                tabindex={isTop ? 0 : -1}
+                aria-label={isTop ? `Lật flashcard ${post.title}` : undefined}
+                onclick={() => isTop && Math.abs(flashDragX) < 10 && flingTopFlashcard(-1)}
+                ontouchstart={(e) => isTop && handleFlashTouchStart(e)}
+                ontouchmove={(e) => isTop && handleFlashTouchMove(e)}
+                ontouchend={() => isTop && handleFlashTouchEnd()}
+                onkeydown={(e) => {
+                  if (isTop && (e.key === "Enter" || e.key === " " || e.key === "ArrowRight")) {
+                    e.preventDefault();
+                    flingTopFlashcard(-1);
+                  }
+                }}
+                style="
+                  z-index: {30 - stackPos * 10};
+                  transform: translate3d({tx}px, {ty}px, 0) rotate({rot}deg) scale({sc});
+                  opacity: {op};
+                  transition: {isTop && isFlashDragging ? 'none' : 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease'};
+                  will-change: transform, opacity;
+                "
+              >
+                <div class="flex items-center justify-between px-1 mb-2 font-mono text-[11px]">
+                  <span class="font-bold text-mint">{post.title}</span>
+                  <span class="rounded-full bg-mint/15 border border-mint/40 px-2.5 py-0.5 text-[10px] font-bold text-mint truncate max-w-[175px]">
+                    {post.tag}
+                  </span>
+                </div>
+                <div class="overflow-hidden rounded-2xl bg-obsidian-900 h-[255px] sm:h-[275px]">
+                  <img
+                    src={url(post.src)}
+                    alt={post.title}
+                    class="h-full w-full object-cover pointer-events-none"
+                    draggable="false"
+                  />
+                </div>
+              </div>
+            {/each}
+          </div>
 
-      <button
-        type="button"
-        onclick={handleRecruitClick}
-        class="group relative inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-alabaster-100 bg-obsidian-800 px-8 py-4 font-display text-base sm:text-lg font-extrabold text-alabaster-50 transition-all duration-200 hover:-translate-y-0.5 hover:border-mint hover:text-mint"
-      >
-        <span>Đăng tuyển ngay</span>
-        <span
-          class="transition-transform duration-200 group-hover:translate-x-1"
-          >→</span
-        >
-      </button>
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="flex items-center gap-1.5">
+              {#each STAGE1_POSTS as _, idx}
+                <span
+                  class="h-1.5 rounded-full transition-all duration-300 {mobileDeckOrder[0] === idx ? 'w-6 bg-mint' : 'w-1.5 bg-obsidian-600'}"
+                ></span>
+              {/each}
+            </div>
+            <p class="font-mono text-[10px] text-alabaster-400">
+              Vuốt hoặc chạm thẻ để lật sang bài tiếp theo ({mobileDeckOrder[0] + 1}/{STAGE1_POSTS.length})
+            </p>
+          </div>
+        </div>
+
+        <!-- 2x2 Pain Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          {#each STAGE1_PAINS as pain}
+            <div class="rounded-2xl border border-mint/35 bg-obsidian-800/90 p-3.5">
+              <p class="font-display text-xs sm:text-sm font-extrabold text-mint">{pain.title}</p>
+              <p class="text-[11px] sm:text-xs text-alabaster-300 mt-1 leading-snug">{pain.sub}</p>
+            </div>
+          {/each}
+        </div>
+      </div>
+
+      <!-- ACT 2: 3D Flip Cards (Auto-flip on scroll + Tap to toggle) -->
+      <div class="space-y-4">
+        <div>
+          <span class="inline-block rounded-full border border-mint/40 bg-mint/10 px-3 py-1 font-mono text-[11px] font-bold text-mint mb-2">
+            02 / 03 • SUY NGHĨ & GIẢI PHÁP
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight">
+            Lật ngược <span class="text-mint">3 nút thắt</span> thị trường
+          </h2>
+          <p class="font-mono text-[11px] text-alabaster-400 mt-1">
+            Cuộn xuống để tự lật — hoặc chạm vào thẻ để xem 2 mặt
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          {#each STORY_CARDS as card, idx}
+            <div
+              bind:this={mobileCardEls[idx]}
+              class="h-[215px] w-full cursor-pointer"
+              style="perspective: 1000px;"
+              role="button"
+              tabindex="0"
+              onclick={() => toggleMobileFlip(idx)}
+              onkeydown={(e) => (e.key === "Enter" || e.key === " ") && toggleMobileFlip(idx)}
+            >
+              <div
+                class="relative h-full w-full transition-transform duration-700"
+                style="transform-style: preserve-3d; transform: rotateY({mobileFlipped[idx] ? 180 : 0}deg);"
+              >
+                <!-- Front: Problem -->
+                <div
+                  class="absolute inset-0 rounded-3xl border-2 border-obsidian-600 bg-obsidian-800 p-5 flex flex-col justify-between shadow-xl"
+                  style="backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: {mobileFlipped[idx] ? 0 : 1}; transition: opacity 0.25s;"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full border border-alabaster-400/30 bg-obsidian-900 px-2.5 py-0.5 font-mono text-[10px] font-bold text-alabaster-300">
+                      ✕ {card.frontTag}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-obsidian-500">{card.num}</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display text-lg sm:text-xl font-black text-alabaster-100 leading-tight">
+                      {card.frontTitle}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-alabaster-400 mt-1.5 leading-relaxed">
+                      {card.frontSub}
+                    </p>
+                  </div>
+                  <span class="font-mono text-[10px] text-alabaster-400">
+                    Chạm hoặc cuộn để lật giải pháp ↻
+                  </span>
+                </div>
+
+                <!-- Back: Solution -->
+                <div
+                  class="absolute inset-0 rounded-3xl border-2 border-mint bg-obsidian-900 p-5 flex flex-col justify-between shadow-mint-glow"
+                  style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); opacity: {mobileFlipped[idx] ? 1 : 0}; transition: opacity 0.25s;"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-mint px-2.5 py-0.5 font-mono text-[10px] font-black text-obsidian-900">
+                      ✓ {card.backTag}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-mint">{card.num}</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display text-lg sm:text-xl font-black text-mint leading-tight">
+                      {card.backTitle}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-alabaster-200 mt-1.5 leading-relaxed">
+                      {card.backSub}
+                    </p>
+                  </div>
+                  <a
+                    href={url(card.link)}
+                    onclick={(e) => e.stopPropagation()}
+                    class="inline-flex items-center justify-between font-mono text-xs font-bold text-mint"
+                  >
+                    <span>Khám phá ngay</span>
+                    <span>→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {/each}
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Final CTA Section (Kept exactly as original mobile UI) -->
+  <section
+    class="relative border-t border-obsidian-700 bg-obsidian-900 py-20 sm:py-28 text-alabaster-50 overflow-hidden"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 bg-organic-dots-dark opacity-40"
+    ></div>
+    <div
+      class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-[500px] rounded-full bg-mint/10 blur-3xl"
+    ></div>
+
+    <div class="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+      <p
+        class="font-mono text-xs font-bold uppercase tracking-widest text-mint mb-3"
+      >
+        SẴN SÀNG BẮT ĐẦU CÙNG TOPSIVI
+      </p>
+      <h2
+        class="font-display text-2xl sm:text-4xl font-extrabold text-alabaster-50 tracking-tight mb-10"
+      >
+        Kết nối sinh viên tài năng & doanh nghiệp minh bạch
+      </h2>
+
+      <!-- Dual Action Buttons matching Sketch 5 ("Tìm việc ngay" & "Đăng tuyển ngay") -->
+      <div
+        class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12"
+      >
+        <a
+          href={url("/jobs")}
+          class="group relative inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-mint bg-mint px-8 py-4 font-display text-base sm:text-lg font-extrabold text-obsidian-900 shadow-mint-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-mint-400"
+        >
+          <span>Tìm việc ngay</span>
+          <span
+            class="transition-transform duration-200 group-hover:translate-x-1"
+            >→</span
+          >
+        </a>
+
+        <button
+          type="button"
+          onclick={handleRecruitClick}
+          class="group relative inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-alabaster-100 bg-obsidian-800 px-8 py-4 font-display text-base sm:text-lg font-extrabold text-alabaster-50 transition-all duration-200 hover:-translate-y-0.5 hover:border-mint hover:text-mint"
+        >
+          <span>Đăng tuyển ngay</span>
+          <span
+            class="transition-transform duration-200 group-hover:translate-x-1"
+            >→</span
+          >
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
