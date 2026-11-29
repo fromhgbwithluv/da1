@@ -659,7 +659,7 @@
 
               <!-- Trust Meta Strip (like ArtCraft's bottom spec bar) -->
               <div class="mt-7 flex items-center justify-center gap-4 font-mono text-xs font-semibold uppercase tracking-wider text-alabaster-400">
-                <span class="text-mint">0đ cọc</span>
+                <span>0đ cọc</span>
                 <span>•</span>
                 <span>100% Xác minh MST</span>
                 <span>•</span>
