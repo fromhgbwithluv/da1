@@ -68,7 +68,7 @@
       backSub:
         "Năm 1-2 Part-time linh hoạt • Năm 3-4 Thực tập có dấu mộc • Fresher chuyên nghiệp.",
       accent: "#70ffaf",
-      rowX: -410,
+      rowX: -485,
       orbitBaseDeg: 205, // Smooth glide from left row to lower-left orbit
     },
     {
@@ -98,18 +98,18 @@
       backSub:
         "Lọc việc làm theo thời gian rảnh của bạn, lựa chọn đa dạng phù hợp với thời gian của bản thân.",
       accent: "#adf0cb",
-      rowX: 410,
+      rowX: 485,
       orbitBaseDeg: 335, // Smooth glide from right row to lower-right orbit
     },
   ];
 
   // Subtle decorative satellites on outer ArtCraft-style rings (gives rich ecosystem depth)
   const AMBIENT_SATELLITES = [
-    { label: "0đ cọc", baseDeg: 28, rx: 690, ry: 340, speedMult: -0.65 },
-    { label: "MST Verified", baseDeg: 148, rx: 690, ry: 340, speedMult: -0.65 },
-    { label: "CV ATS 29k", baseDeg: 268, rx: 690, ry: 340, speedMult: -0.65 },
-    { label: "When2Meet", baseDeg: 62, rx: 810, ry: 410, speedMult: 0.45 },
-    { label: "Dấu mộc chuẩn", baseDeg: 242, rx: 810, ry: 410, speedMult: 0.45 },
+    { label: "0đ cọc", baseDeg: 28, rx: 815, ry: 435, speedMult: -0.65 },
+    { label: "MST Verified", baseDeg: 148, rx: 815, ry: 435, speedMult: -0.65 },
+    { label: "CV ATS 29k", baseDeg: 268, rx: 815, ry: 435, speedMult: -0.65 },
+    { label: "When2Meet", baseDeg: 62, rx: 895, ry: 485, speedMult: 0.45 },
+    { label: "Dấu mộc chuẩn", baseDeg: 242, rx: 895, ry: 485, speedMult: 0.45 },
   ];
 
   // =========================================================================
@@ -179,11 +179,16 @@
 
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-  // Reference 1920x1080 stage scaled cleanly to any landscape desktop screen
+  // Reference 1920x1080 artboard uniformly scaled to fit the exact visible area below the fixed Navbar,
+  // ensuring identical proportions across every screen resolution & DPI (100%, 125%, 150%, 200%, 4K)
   const REF_WIDTH = 1920;
   const REF_HEIGHT = 1080;
+  let navbarHeight = $state(72);
   let stageScale = $derived(
-    Math.min(viewportWidth / REF_WIDTH, viewportHeight / REF_HEIGHT),
+    Math.min(
+      viewportWidth / REF_WIDTH,
+      Math.max(360, viewportHeight - navbarHeight) / REF_HEIGHT,
+    ),
   );
 
   let p = $derived(clamp01(smoothProgress));
@@ -214,9 +219,9 @@
 
   // Compute live position, 3D flip angle, and depth scale for the 3 hero cards
   let renderedStoryCards = $derived.by(() => {
-    // Wide ellipse leaving generous ArtCraft-style breathing room for center Logo + Headline + Dual CTA
-    const rx = 640;
-    const ry = 355;
+    // Wide ellipse leaving generous clearance (+106px vertical, +178px horizontal) around center Hero + CTA
+    const rx = 740;
+    const ry = 395;
 
     return STORY_CARDS.map((card, idx) => {
       // Domino 3D flip starts at p = 0.43 (after a clear front-face hold from 0.34 -> 0.43)
@@ -230,13 +235,13 @@
       const orbitX = Math.cos(rad) * rx;
       const orbitY = -Math.sin(rad) * ry;
 
-      // Seamless morph from horizontal row -> circular/elliptical orbit
+      // Seamless morph from horizontal row -> wide circular/elliptical orbit
       const x = card.rowX * (1 - morph) + orbitX * morph;
       const y = 30 * (1 - morph) + orbitY * morph;
 
-      // Subtle depth scaling (closer to bottom = slightly larger)
+      // Subtle depth scaling (0.85x on orbit so cards NEVER touch center Hero/CTA at any angle)
       const depth = -Math.sin(rad); // -1 at top, +1 at bottom
-      const scale = 1 - morph * 0.1 + morph * depth * 0.04;
+      const scale = 1 - morph * 0.15 + morph * depth * 0.03;
       const zIndex = Math.round(25 + morph * depth * 8);
 
       return { ...card, rotY, x, y, scale, zIndex };
@@ -319,6 +324,8 @@
     const handleResize = () => {
       viewportWidth = window.innerWidth;
       viewportHeight = window.innerHeight;
+      const navEl = document.querySelector("header, nav") as HTMLElement | null;
+      navbarHeight = navEl ? navEl.offsetHeight : 72;
       isDesktopParallax =
         window.innerWidth >= 1024 && window.innerWidth >= window.innerHeight;
 
@@ -388,10 +395,11 @@
       ></div>
     </div>
 
-    <!-- PROPORTIONALLY SCALED 1920x1080 STAGE -->
+    <!-- PROPORTIONALLY SCALED 1920x1080 ARTBOARD (Locked proportions below Navbar on all DPIs) -->
     <div
-      class="absolute left-1/2 top-1/2 overflow-visible"
+      class="absolute left-1/2 overflow-visible"
       style="
+        top: calc({navbarHeight}px + (100vh - {navbarHeight}px) / 2);
         width: {REF_WIDTH}px;
         height: {REF_HEIGHT}px;
         transform: translate(-50%, -50%) scale({stageScale});
@@ -438,60 +446,60 @@
               </div>
 
               <!-- 4 Pain Point Cards -->
-              <div class="grid grid-cols-2 gap-3.5 pt-2">
+              <div class="grid grid-cols-2 gap-4 pt-2">
                 {#each STAGE1_PAINS as pain}
-                  <div class="rounded-2xl border border-mint/40 bg-obsidian-800/90 p-4 backdrop-blur-md">
-                    <p class="font-display text-base font-extrabold text-mint">{pain.title}</p>
-                    <p class="text-sm text-alabaster-300 mt-1 leading-snug">{pain.sub}</p>
+                  <div class="rounded-2xl border border-mint/40 bg-obsidian-800/90 p-5 backdrop-blur-md">
+                    <p class="font-display text-xl font-extrabold text-mint">{pain.title}</p>
+                    <p class="text-lg text-alabaster-300 mt-1.5 leading-snug">{pain.sub}</p>
                   </div>
                 {/each}
               </div>
             </div>
 
             <!-- Right Multi-Speed Drifting Social Posts -->
-            <div class="col-span-7 relative h-[620px]">
+            <div class="col-span-7 relative h-[640px]">
               <div
-                class="absolute left-0 top-10 w-[340px] rounded-3xl border-2 border-alabaster-100/85 bg-obsidian-800 p-3 shadow-2xl"
+                class="absolute left-0 top-10 w-[370px] rounded-3xl border-2 border-alabaster-100/85 bg-obsidian-800 p-3.5 shadow-2xl"
                 style="transform: translate3d({(0.5 - act1P) * 340}px, 0, 0) rotate(-4deg);"
               >
                 <img
                   src={url(STAGE1_POSTS[0].src)}
                   alt={STAGE1_POSTS[0].title}
-                  class="w-full h-[300px] object-cover rounded-2xl"
+                  class="w-full h-[310px] object-cover rounded-2xl"
                 />
-                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
-                  <span class="font-bold text-mint">{STAGE1_POSTS[0].title}</span>
-                  <span class="text-alabaster-400">{STAGE1_POSTS[0].tag}</span>
+                <div class="flex items-center justify-between gap-2 px-2 pt-3 font-mono text-sm">
+                  <span class="font-bold text-mint shrink-0">{STAGE1_POSTS[0].title}</span>
+                  <span class="text-alabaster-400 truncate">{STAGE1_POSTS[0].tag}</span>
                 </div>
               </div>
 
               <div
-                class="absolute right-4 top-0 w-[340px] rounded-3xl border-2 border-mint/85 bg-obsidian-800 p-3 shadow-mint-glow"
+                class="absolute right-2 top-0 w-[370px] rounded-3xl border-2 border-mint/85 bg-obsidian-800 p-3.5 shadow-mint-glow"
                 style="transform: translate3d({(act1P - 0.5) * 280}px, 0, 0) rotate(3deg);"
               >
                 <img
                   src={url(STAGE1_POSTS[1].src)}
                   alt={STAGE1_POSTS[1].title}
-                  class="w-full h-[300px] object-cover rounded-2xl"
+                  class="w-full h-[310px] object-cover rounded-2xl"
                 />
-                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
-                  <span class="font-bold text-mint">{STAGE1_POSTS[1].title}</span>
-                  <span class="text-alabaster-400">{STAGE1_POSTS[1].tag}</span>
+                <div class="flex items-center justify-between gap-2 px-2 pt-3 font-mono text-sm">
+                  <span class="font-bold text-mint shrink-0">{STAGE1_POSTS[1].title}</span>
+                  <span class="text-alabaster-400 truncate">{STAGE1_POSTS[1].tag}</span>
                 </div>
               </div>
 
               <div
-                class="absolute left-[220px] bottom-0 w-[340px] rounded-3xl border-2 border-alabaster-200/85 bg-obsidian-800 p-3 shadow-2xl"
+                class="absolute left-[215px] bottom-0 w-[385px] rounded-3xl border-2 border-alabaster-200/85 bg-obsidian-800 p-3.5 shadow-2xl"
                 style="transform: translate3d({(0.5 - act1P) * 180}px, 0, 0) rotate(1.5deg);"
               >
                 <img
                   src={url(STAGE1_POSTS[2].src)}
                   alt={STAGE1_POSTS[2].title}
-                  class="w-full h-[250px] object-cover rounded-2xl"
+                  class="w-full h-[265px] object-cover rounded-2xl"
                 />
-                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
-                  <span class="font-bold text-mint">{STAGE1_POSTS[2].title}</span>
-                  <span class="text-alabaster-400">{STAGE1_POSTS[2].tag}</span>
+                <div class="flex items-center justify-between gap-2 px-2 pt-3 font-mono text-sm">
+                  <span class="font-bold text-mint shrink-0">{STAGE1_POSTS[2].title}</span>
+                  <span class="text-alabaster-400 truncate">{STAGE1_POSTS[2].tag}</span>
                 </div>
               </div>
             </div>
@@ -549,23 +557,23 @@
                 </linearGradient>
               </defs>
 
-              <!-- Inner subtle ring around center Hero + CTA -->
+              <!-- Inner ring widened around center Hero + CTA -->
               <ellipse
                 cx="0"
                 cy="0"
-                rx="430"
-                ry="230"
+                rx="490"
+                ry="255"
                 fill="none"
                 stroke="#70ffaf"
                 stroke-width="1"
-                stroke-opacity="0.14"
+                stroke-opacity="0.16"
               />
-              <!-- Main Hero Card Orbit Ring -->
+              <!-- Main Hero Card Orbit Ring (Wide clearance so rotating cards never overlap center) -->
               <ellipse
                 cx="0"
                 cy="0"
-                rx="640"
-                ry="355"
+                rx="740"
+                ry="395"
                 fill="none"
                 stroke="url(#orbitGrad1)"
                 stroke-width="1.8"
@@ -574,8 +582,8 @@
               <ellipse
                 cx="0"
                 cy="0"
-                rx="750"
-                ry="425"
+                rx="830"
+                ry="445"
                 fill="none"
                 stroke="url(#orbitGrad2)"
                 stroke-width="1.2"
@@ -585,8 +593,8 @@
               <ellipse
                 cx="0"
                 cy="0"
-                rx="870"
-                ry="490"
+                rx="910"
+                ry="495"
                 fill="none"
                 stroke="#70ffaf"
                 stroke-width="1"
@@ -597,7 +605,7 @@
             <!-- SUBTLE OUTER FLOATING SATELLITE PILLS (ArtCraft-style ambient icons) -->
             {#each renderedSatellites as sat}
               <div
-                class="pointer-events-none absolute left-1/2 top-1/2 rounded-full border border-mint/25 bg-obsidian-800/75 px-4 py-1.5 font-mono text-xs font-semibold text-mint/70 backdrop-blur-sm whitespace-nowrap"
+                class="pointer-events-none absolute left-1/2 top-1/2 rounded-full border border-mint/25 bg-obsidian-800/75 px-4 py-1.5 font-mono text-sm font-semibold text-mint/70 backdrop-blur-sm whitespace-nowrap"
                 style="
                   transform: translate(calc(-50% + {sat.x}px), calc(-50% + {sat.y}px));
                   opacity: {morph * 0.72};
@@ -611,7 +619,7 @@
             <!-- ARTCRAFT-STYLE CENTERPIECE: LOGO + HEADLINE + MERGED CTA  -->
             <!-- ========================================================= -->
             <div
-              class="absolute left-1/2 top-1/2 z-30 w-[760px] text-center"
+              class="absolute left-1/2 top-1/2 z-30 w-[780px] text-center"
               style="
                 transform: translate(-50%, -50%) scale({0.82 + morph * 0.18});
                 opacity: {morph};
@@ -633,7 +641,7 @@
                 Nền tảng việc làm phân tầng cho sinh viên.
               </h2>
 
-              <p class="mt-4 mx-auto max-w-xl text-base text-alabaster-300 leading-relaxed">
+              <p class="mt-4 mx-auto max-w-2xl text-xl text-alabaster-300 leading-relaxed">
                 TopSiVi kết nối sinh viên tài năng với doanh nghiệp minh bạch — chuẩn hóa lộ trình từ Part-time, Thực tập có dấu mộc đến Fresher.
               </p>
 
@@ -641,7 +649,7 @@
               <div class="mt-8 flex items-center justify-center gap-4">
                 <a
                   href={url("/jobs")}
-                  class="group inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-mint bg-mint px-8 py-4 font-display text-lg font-extrabold text-obsidian-900 shadow-mint-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-mint-400"
+                  class="group inline-flex min-w-[230px] items-center justify-center gap-3 rounded-2xl border-2 border-mint bg-mint px-8 py-4 font-display text-xl font-extrabold text-obsidian-900 shadow-mint-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-mint-400"
                 >
                   <span>Tìm việc ngay</span>
                   <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
@@ -650,7 +658,7 @@
                 <button
                   type="button"
                   onclick={handleRecruitClick}
-                  class="group inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-alabaster-200/80 bg-obsidian-800/90 px-8 py-4 font-display text-lg font-extrabold text-alabaster-50 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-mint hover:text-mint"
+                  class="group inline-flex min-w-[230px] items-center justify-center gap-3 rounded-2xl border-2 border-alabaster-200/80 bg-obsidian-800/90 px-8 py-4 font-display text-xl font-extrabold text-alabaster-50 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-mint hover:text-mint"
                 >
                   <span>Đăng tuyển ngay</span>
                   <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
@@ -658,7 +666,7 @@
               </div>
 
               <!-- Trust Meta Strip (like ArtCraft's bottom spec bar) -->
-              <div class="mt-7 flex items-center justify-center gap-4 font-mono text-xs font-semibold uppercase tracking-wider text-alabaster-400">
+              <div class="mt-7 flex items-center justify-center gap-4 font-mono text-sm font-semibold uppercase tracking-wider text-alabaster-400">
                 <span>0đ cọc</span>
                 <span>•</span>
                 <span>100% Xác minh MST</span>
@@ -675,7 +683,7 @@
           <!-- =========================================================== -->
           {#each renderedStoryCards as card (card.num)}
             <div
-              class="absolute left-1/2 top-1/2 w-[355px] h-[250px]"
+              class="absolute left-1/2 top-1/2 w-[430px] h-[310px]"
               role="group"
               onmouseenter={() => (isHoveringOrbitCard = true)}
               onmouseleave={() => (isHoveringOrbitCard = false)}
@@ -692,24 +700,24 @@
               >
                 <!-- FRONT FACE: Problem (Act 2 before flip) -->
                 <div
-                  class="absolute inset-0 rounded-3xl border-2 border-obsidian-600 bg-obsidian-800 p-6 flex flex-col justify-between shadow-2xl"
+                  class="absolute inset-0 rounded-3xl border-2 border-obsidian-600 bg-obsidian-800 p-7 flex flex-col justify-between shadow-2xl"
                   style="backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: {card.rotY >= 90 ? 0 : 1};"
                 >
                   <div class="flex items-center justify-between">
-                    <span class="rounded-full border border-alabaster-400/30 bg-obsidian-900 px-3 py-1 font-mono text-xs font-bold text-alabaster-300">
+                    <span class="rounded-full border border-alabaster-400/30 bg-obsidian-900 px-3.5 py-1 font-mono text-sm font-bold text-alabaster-300">
                       ✕ {card.frontTag}
                     </span>
-                    <span class="font-mono text-sm font-bold text-obsidian-500">{card.num}</span>
+                    <span class="font-mono text-base font-bold text-obsidian-500">{card.num}</span>
                   </div>
                   <div>
-                    <h3 class="font-display text-2xl font-black text-alabaster-100 leading-tight">
+                    <h3 class="font-display text-[28px] font-black text-alabaster-100 leading-tight">
                       {card.frontTitle}
                     </h3>
-                    <p class="text-sm text-alabaster-400 mt-2 leading-relaxed">
+                    <p class="text-lg text-alabaster-400 mt-2 leading-relaxed">
                       {card.frontSub}
                     </p>
                   </div>
-                  <span class="font-mono text-xs text-alabaster-400">
+                  <span class="font-mono text-sm text-alabaster-400">
                     Cuộn tiếp để lật giải pháp ↻
                   </span>
                 </div>
@@ -717,24 +725,24 @@
                 <!-- BACK FACE: Solution Product Card (Act 2 flipped -> Auto-orbiting around TopSiVi in Act 3!) -->
                 <a
                   href={url(card.link)}
-                  class="group absolute inset-0 rounded-3xl border-2 border-mint/85 bg-obsidian-900 p-6 flex flex-col justify-between shadow-mint-glow hover:border-mint hover:bg-obsidian-800 transition-colors"
+                  class="group absolute inset-0 rounded-3xl border-2 border-mint/85 bg-obsidian-900 p-7 flex flex-col justify-between shadow-mint-glow hover:border-mint hover:bg-obsidian-800 transition-colors"
                   style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); opacity: {card.rotY < 90 ? 0 : 1};"
                 >
                   <div class="flex items-center justify-between">
-                    <span class="rounded-full bg-mint px-3 py-1 font-mono text-[11px] font-black text-obsidian-900">
+                    <span class="rounded-full bg-mint px-3.5 py-1 font-mono text-xs font-black text-obsidian-900">
                       ✓ {card.backTag}
                     </span>
-                    <span class="font-mono text-sm font-bold text-mint">{card.num}</span>
+                    <span class="font-mono text-base font-bold text-mint">{card.num}</span>
                   </div>
                   <div>
-                    <h3 class="font-display text-2xl font-black text-mint leading-tight">
+                    <h3 class="font-display text-[28px] font-black text-mint leading-tight">
                       {card.backTitle}
                     </h3>
-                    <p class="text-sm text-alabaster-200 mt-2 leading-relaxed">
+                    <p class="text-lg text-alabaster-200 mt-2 leading-relaxed">
                       {card.backSub}
                     </p>
                   </div>
-                  <div class="flex items-center justify-between font-mono text-xs font-bold text-mint">
+                  <div class="flex items-center justify-between font-mono text-sm font-bold text-mint">
                     <span>Khám phá ngay</span>
                     <span class="transition-transform group-hover:translate-x-1">→</span>
                   </div>
@@ -746,8 +754,11 @@
       {/if}
     </div>
 
-    <!-- Subtle Bottom-Right Stage Index (ArtCraft-style minimal corner nav) -->
-    <div class="pointer-events-none absolute bottom-7 right-8 z-40 flex flex-col items-end gap-1 font-mono text-[11px] tracking-widest uppercase">
+    <!-- Subtle Bottom-Right Stage Index (Scaled uniformly with stageScale to match all devices) -->
+    <div
+      class="pointer-events-none absolute bottom-7 right-8 z-40 flex flex-col items-end gap-1 font-mono text-[13px] tracking-widest uppercase origin-bottom-right"
+      style="transform: scale({stageScale});"
+    >
       <span class="{activeStage === 0 ? 'text-mint font-bold' : 'text-alabaster-400/50'} transition-colors">
         01 • Thực trạng
       </span>
