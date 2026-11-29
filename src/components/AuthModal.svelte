@@ -542,7 +542,7 @@
                   : "Logo / Ảnh doanh nghiệp"}
               </span>
               <span class="block font-mono text-[11px] text-swiss-500">
-                PNG, JPG, WEBP (Tự động tối ưu hoá)
+                PNG, JPG, WEBP
               </span>
             </div>
           </div>
@@ -646,9 +646,7 @@
               for="reg-phone"
               class="block text-xs font-semibold text-obsidian-800 mb-1.5"
             >
-              Số điện thoại / Hotline <span class="font-normal text-swiss-500"
-                >(10 số)</span
-              > <span class="text-signal-crimson">*</span>
+              Số điện thoại <span class="text-signal-crimson">*</span>
             </label>
             <input
               type="tel"
