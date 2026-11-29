@@ -4,560 +4,204 @@
   import { url } from "../utils/url";
   import {
     initSmoothScroll,
-    getLenis,
     gsap,
     ScrollTrigger,
   } from "../utils/smoothScroll";
 
-  interface OrbitNode {
-    id: string;
-    stage: 0 | 1 | 2;
-    kind:
-      | "post"
-      | "screenshot"
-      | "hub"
-      | "badge"
-      | "problem"
-      | "leaf"
-      | "logo"
-      | "circle";
-    title: string;
-    sub?: string;
-    tag?: string;
-    link?: string;
-    image?: string; // Direct image replacement (e.g. real Facebook post image)
-    logo?: string; // White rounded frame with brand logo inside, title below
-    baseAngle: number; // Base polar angle in degrees (0 = right horizon, 90 = top zenith, 180 = left horizon)
-    radiusRatio: number; // Multiplier on baseRadius (0.44 - 1.02 for wide radial separation)
-    postSnippet?: string;
-    postSource?: string;
-  }
+  // =========================================================================
+  // REAL CONTENT DATA FOR ALL 3 ACTS
+  // =========================================================================
+  const STAGE1_LOGOS = [
+    { name: "ITviec", src: "/images/logos/itviec.png" },
+    { name: "CareerViet", src: "/images/logos/careerviet.png" },
+    { name: "TopCV", src: "/images/logos/topcv.png" },
+  ];
 
-  const ALL_NODES: OrbitNode[] = [
-    // =========================================================
-    // GIAI ĐOẠN 1: THỰC TRẠNG (Base angles: +145° down to -56°)
-    // =========================================================
+  const STAGE1_POSTS = [
     {
-      id: "s1-itviec",
-      stage: 0,
-      kind: "badge",
-      title: "ITviec",
-      logo: "/images/logos/itviec.png",
-      baseAngle: 130,
-      radiusRatio: 0.75,
+      title: "Facebook Group",
+      tag: "Rải rác khắp nơi",
+      src: "/images/posts/fb-post-1.jpg",
     },
     {
-      id: "s1-req-exp",
-      stage: 0,
-      kind: "problem",
+      title: "Threads Post",
+      tag: "Thông tin mập mờ",
+      src: "/images/posts/threads-post-1.png",
+    },
+    {
+      title: "Instagram Post",
+      tag: "Cọc phí đào tạo/đồng phục",
+      src: "/images/posts/ig-post-1.png",
+    },
+  ];
+
+  const STAGE1_PAINS = [
+    {
       title: "Nền tảng truyền thống",
-      sub: "Khó tiếp cận với nhiều sinh viên",
-      baseAngle: 120,
-      radiusRatio: 0.48,
+      sub: "Khó tiếp cận với sinh viên chưa nhiều kinh nghiệm",
     },
     {
-      id: "s1-post-1",
-      stage: 0,
-      kind: "post",
-      title: "Việc làm parttime sinh viên TPHCM",
-      sub: "Facebook Group",
-      image: "/images/posts/fb-post-1.jpg", // Replaced with user's real screenshot
-      baseAngle: 80,
-      radiusRatio: 0.9, // Outer track
+      title: "Rải rác khắp kênh",
+      sub: "Thông tin phân mảnh giữa Facebook, Threads, sàn đại trà",
     },
     {
-      id: "s1-career",
-      stage: 0,
-      kind: "badge",
-      title: "CareerViet",
-      logo: "/images/logos/careerviet.png",
-      baseAngle: 105,
-      radiusRatio: 0.7, // Inner track
+      title: "Thu cọc / Đa cấp",
+      sub: "Đòi giữ CCCD gốc, thu phí đồng phục & đào tạo",
     },
     {
-      id: "s1-post-2",
-      stage: 0,
-      kind: "post",
-      title: "Bài tuyển dụng #2",
-      sub: "Threads Post",
-      image: "/images/posts/threads-post-1.png",
-      baseAngle: 45,
-      radiusRatio: 0.9, // Outer track
+      title: "Xung đột lịch học",
+      sub: "Ca làm cố định cứng nhắc, khó xoay theo giờ giảng đường",
     },
-    {
-      id: "s1-topcv",
-      stage: 0,
-      kind: "badge",
-      title: "TopCV",
-      logo: "/images/logos/topcv.png",
-      baseAngle: 150,
-      radiusRatio: 0.7,
-    },
-    {
-      id: "s1-scattered",
-      stage: 0,
-      kind: "problem",
-      title: "Rải rác?",
-      sub: "Thông tin phân mảnh khắp các kênh",
-      baseAngle: 40,
-      radiusRatio: 0.5,
-    },
-    // Extended Part 1B
-    {
-      id: "s1-post-3",
-      stage: 0,
-      kind: "post",
-      title: "Bài tuyển dụng #3",
-      sub: "Sàn tuyển dụng đại trà",
-      image: "/images/posts/ig-post-1.png",
-      baseAngle: 10,
-      radiusRatio: 0.9, // Outer track
-    },
-    {
-      id: "s1-jd-vague",
-      stage: 0,
-      kind: "problem",
-      title: "Thông tin mập mờ?",
-      sub: "Mô tả chung chung, giấu mức lương thực",
-      baseAngle: -20,
-      radiusRatio: 0.55, // Inner track
-    },
-    {
-      id: "s1-trap-deposit",
-      stage: 0,
-      kind: "problem",
-      title: "Thu cọc / Đa cấp?",
-      sub: "Đòi giữ CCCD gốc và đóng phí đào tạo",
-      baseAngle: -25,
-      radiusRatio: 0.9, // Inner track
-    },
-    {
-      id: "s1-clash-time",
-      stage: 0,
-      kind: "problem",
-      title: "Thiếu linh hoạt?",
-      sub: "Ca làm khó thay đổi theo lịch học",
-      baseAngle: -56,
-      radiusRatio: 0.82,
-    },
+  ];
 
-    // =========================================================
-    // GIAI ĐOẠN 2: SUY NGHĨ (Base angles: -70° down to -214°)
-    // =========================================================
-
-    // Cụm: Thị trường cần gì?
+  // The 3 Hero Cards that flip 180° in Act 2 and then glide onto the orbit in Act 3
+  const STORY_CARDS = [
     {
-      id: "s2-mkt-need",
-      stage: 1,
-      kind: "hub",
-      title: "Thị trường cần gì?",
-      baseAngle: -110,
-      radiusRatio: 0.75,
-    },
-    {
-      id: "s2-mass-workforce",
-      stage: 1,
-      kind: "leaf",
-      title: "Nhiều nhân lực",
-      sub: "Đặc biệt với các vị trí thời vụ",
-      baseAngle: -115,
-      radiusRatio: 0.5,
-    },
-    {
-      id: "s2-qual-workforce",
-      stage: 1,
-      kind: "leaf",
-      title: "Nhân lực chất lượng",
-      sub: "Có nền tảng & thái độ tốt",
-      baseAngle: -122,
-      radiusRatio: 0.9,
-    },
-
-    // Cụm 3: Sinh viên có gì?
-    {
-      id: "s2-sv-have",
-      stage: 1,
-      kind: "hub",
-      title: "Sinh viên có gì?",
-      baseAngle: -150,
-      radiusRatio: 0.75,
-    },
-    {
-      id: "s2-free-time",
-      stage: 1,
-      kind: "leaf",
-      title: "Thời gian rảnh",
-      sub: "Ngoài giờ lên giảng đường",
-      baseAngle: -145,
-      radiusRatio: 0.5,
-    },
-    {
-      id: "s2-knowledge",
-      stage: 1,
-      kind: "leaf",
-      title: "Kiến thức",
-      sub: "Nền tảng trường đại học",
-      baseAngle: -137,
-      radiusRatio: 0.9,
-    },
-
-    // Cụm 5: Làm sao kết nối?
-    {
-      id: "s2-solution",
-      stage: 1,
-      kind: "hub",
-      title: "Làm sao kết nối?",
-      baseAngle: -180,
-      radiusRatio: 0.7,
-    },
-    {
-      id: "s2-tier-split",
-      stage: 1,
-      kind: "leaf",
-      title: "Phân nhóm theo năm học",
-      sub: "Năm 1-2, Năm 3-4, Ra trường",
-      baseAngle: -185,
-      radiusRatio: 0.9,
-    },
-    {
-      id: "s2-verify-2way",
-      stage: 1,
-      kind: "leaf",
-      title: "Xác thực hai bên",
-      sub: "Công việc thật & năng lực thật",
-      baseAngle: -200,
-      radiusRatio: 0.5,
-    },
-    {
-      id: "s2-single-hub",
-      stage: 1,
-      kind: "leaf",
-      title: "Khung lộ trình phát triển thực tế",
-      sub: "Từ dự án, part-time, thực tập đến chính thức",
-      baseAngle: -210,
-      radiusRatio: 0.8,
-    },
-
-    // =========================================================
-    // GIAI ĐOẠN 3: SẢN PHẨM (Base angles: -226° down to -358°)
-    // =========================================================
-    {
-      id: "s3-b2b-ads",
-      stage: 2,
-      kind: "badge",
-      title: "Quảng cáo doanh nghiệp",
-      sub: "B2B Branding & Tuyển chọn",
-      link: "/services",
-      baseAngle: -226,
-      radiusRatio: 0.82,
-    },
-    {
-      id: "s3-screen-1",
-      stage: 2,
-      kind: "screenshot",
-      title: "Screenshot web #1",
-      sub: "topsivi.vn/jobs",
-      tag: "Phân tầng 3 nhóm SV",
+      num: "01",
       link: "/jobs",
-      baseAngle: -240,
-      radiusRatio: 0.98,
+      frontTag: "THỰC TRẠNG",
+      frontTitle: "Rải rác & Khó tiếp cận",
+      frontSub:
+        "Tin tuyển dụng nằm phân mảnh khắp các kênh, không phân loại theo năng lực năm học.",
+      backTag: "VIỆC LÀM PHÂN TẦNG",
+      backTitle: "Phân tầng 3 nhóm SV",
+      backSub:
+        "Năm 1-2 Part-time linh hoạt • Năm 3-4 Thực tập có dấu mộc • Fresher chuyên nghiệp.",
+      accent: "#70ffaf",
+      rowX: -410,
+      orbitBaseDeg: 205, // Smooth glide from left row to lower-left orbit
     },
     {
-      id: "s3-cv-consult",
-      stage: 2,
-      kind: "leaf",
-      title: "Tư vấn CV",
-      sub: "Chuẩn hóa ATS 1-1",
-      link: "/services",
-      baseAngle: -248,
-      radiusRatio: 0.46,
+      num: "02",
+      link: "/about",
+      frontTag: "THỰC TRẠNG",
+      frontTitle: "Thu cọc & Mập mờ lương",
+      frontSub:
+        "Nguy cơ bẫy đa cấp, giữ giấy tờ gốc và mô tả công việc giấu mức lương thực tế.",
+      backTag: "100% MINH BẠCH",
+      backTitle: "Xác thực 2 chiều • 0đ cọc",
+      backSub:
+        "100% doanh nghiệp xác minh MST, minh bạch thu nhập & bảo chứng dấu mộc thực tập.",
+      accent: "#47e690",
+      rowX: 0,
+      orbitBaseDeg: 90, // Lifts straight up to uncover the ArtCraft-style TopSiVi center!
     },
     {
-      id: "s3-services-circle",
-      stage: 2,
-      kind: "circle",
-      title: "Dịch vụ hỗ trợ",
-      sub: "Mentor & CV",
-      link: "/services",
-      baseAngle: -260,
-      radiusRatio: 0.72,
-    },
-    {
-      id: "s3-mock-interview",
-      stage: 2,
-      kind: "leaf",
-      title: "Phỏng vấn thử",
-      sub: "Tập dượt cùng chuyên gia HR",
-      link: "/services",
-      baseAngle: -272,
-      radiusRatio: 0.46,
-    },
-    {
-      id: "s3-logo",
-      stage: 2,
-      kind: "logo",
-      title: "logo Topsivi",
-      sub: "Nền tảng việc làm phân tầng",
-      baseAngle: -282,
-      radiusRatio: 0.64,
-    },
-    {
-      id: "s3-screen-2",
-      stage: 2,
-      kind: "screenshot",
-      title: "Screenshot web #2",
-      sub: "topsivi.vn/cart",
-      tag: "Giỏ hồ sơ 1-click",
+      num: "03",
       link: "/jobs",
-      baseAngle: -296,
-      radiusRatio: 1.0,
-    },
-    {
-      id: "s3-screen-3",
-      stage: 2,
-      kind: "screenshot",
-      title: "Screenshot web #3",
-      sub: "topsivi.vn/services",
-      tag: "Gói CV & Phỏng vấn",
-      link: "/services",
-      baseAngle: -314,
-      radiusRatio: 0.98,
-    },
-    {
-      id: "s3-trust-hub",
-      stage: 2,
-      kind: "hub",
-      title: "100% Minh bạch",
-      baseAngle: -326,
-      radiusRatio: 0.7,
-    },
-    {
-      id: "s3-no-deposit",
-      stage: 2,
-      kind: "leaf",
-      title: "Cam kết 0đ cọc",
-      sub: "Không thu phí sinh viên",
-      baseAngle: -336,
-      radiusRatio: 0.44,
-    },
-    {
-      id: "s3-legal-verify",
-      stage: 2,
-      kind: "leaf",
-      title: "Xác minh MST",
-      sub: "Pháp lý doanh nghiệp rõ ràng",
-      baseAngle: -342,
-      radiusRatio: 1.02,
-    },
-    {
-      id: "s3-screen-4",
-      stage: 2,
-      kind: "screenshot",
-      title: "Screenshot web #4",
-      sub: "topsivi.vn/profile",
-      tag: "Hồ sơ & Lịch When2Meet",
-      link: "/profile/@nguyenvanan",
-      baseAngle: -348,
-      radiusRatio: 0.8,
-    },
-    {
-      id: "s3-stamp-guarantee",
-      stage: 2,
-      kind: "leaf",
-      title: "Cam kết dấu mộc",
-      sub: "Bảo chứng thực tập chuẩn",
-      baseAngle: -358,
-      radiusRatio: 0.48,
+      frontTag: "THỰC TRẠNG",
+      frontTitle: "Xung đột lịch học",
+      frontSub:
+        "Ca làm cố định khiến sinh viên chật vật cân bằng giữa việc làm thêm và giảng đường.",
+      backTag: "LỊCH HỌC LINH HOẠT",
+      backTitle: "Lọc theo lịch rảnh",
+      backSub:
+        "Lọc việc làm theo thời gian rảnh của bạn, lựa chọn đa dạng phù hợp với thời gian của bản thân.",
+      accent: "#adf0cb",
+      rowX: 410,
+      orbitBaseDeg: 335, // Smooth glide from right row to lower-right orbit
     },
   ];
 
-  // Thin open connecting lines between cards
-  const CONNECTIONS: [string, string][] = [
-    // Stage 1 connections
-    ["s1-itviec", "s1-req-exp"],
-    ["s1-req-exp", "s1-career"],
-    ["s1-req-exp", "s1-topcv"],
-    ["s1-post-2", "s1-scattered"],
-    ["s1-post-1", "s1-scattered"],
-    ["s1-scattered", "s1-post-3"],
-    ["s1-trap-deposit", "s1-clash-time"],
-    ["s1-trap-deposit", "s1-jd-vague"],
-    ["s1-clash-time", "s1-jd-vague"],
-
-    // Stage 2 connections
-    ["s2-sv-need", "s2-stamp"],
-    ["s2-sv-need", "s2-flex-time"],
-    ["s2-mkt-need", "s2-mass-workforce"],
-    ["s2-mkt-need", "s2-qual-workforce"],
-    ["s2-sv-have", "s2-free-time"],
-    ["s2-sv-have", "s2-knowledge"],
-    ["s2-biz-pain", "s2-hire-cost"],
-    ["s2-biz-pain", "s2-filter-cv"],
-    ["s2-solution", "s2-tier-split"],
-    ["s2-solution", "s2-verify-2way"],
-    ["s2-solution", "s2-single-hub"],
-
-    // Stage 3 connections
-    ["s3-screen-1", "s3-screen-2"],
-    ["s3-screen-2", "s3-screen-3"],
-    ["s3-screen-3", "s3-screen-4"],
-    ["s3-services-circle", "s3-cv-consult"],
-    ["s3-services-circle", "s3-mock-interview"],
-    ["s3-trust-hub", "s3-no-deposit"],
-    ["s3-trust-hub", "s3-legal-verify"],
-    ["s3-trust-hub", "s3-stamp-guarantee"],
+  // Subtle decorative satellites on outer ArtCraft-style rings (gives rich ecosystem depth)
+  const AMBIENT_SATELLITES = [
+    { label: "0đ cọc", baseDeg: 28, rx: 690, ry: 340, speedMult: -0.65 },
+    { label: "MST Verified", baseDeg: 148, rx: 690, ry: 340, speedMult: -0.65 },
+    { label: "CV ATS 29k", baseDeg: 268, rx: 690, ry: 340, speedMult: -0.65 },
+    { label: "When2Meet", baseDeg: 62, rx: 810, ry: 410, speedMult: 0.45 },
+    { label: "Dấu mộc chuẩn", baseDeg: 242, rx: 810, ry: 410, speedMult: 0.45 },
   ];
 
-  const stageMeta = [
-    {
-      index: 0,
-      code: "01",
-      title: "Thực trạng",
-      centerTargetP: 0.12,
-    },
-    {
-      index: 1,
-      code: "02",
-      title: "Suy nghĩ",
-      centerTargetP: 0.5,
-    },
-    {
-      index: 2,
-      code: "03",
-      title: "Sản phẩm",
-      centerTargetP: 0.88,
-    },
-  ];
-
+  // =========================================================================
+  // SCROLL & CONTINUOUS AUTO-ROTATION STATE
+  // =========================================================================
   let trackEl: HTMLElement | undefined = $state();
-  let viewportWidth = $state(1920);
-  let viewportHeight = $state(1080);
-  let isParallaxDisabled = $state(false);
+  let viewportWidth = $state(1440);
+  let viewportHeight = $state(900);
+  let isDesktopParallax = $state(true);
 
-  let targetProgress = $state(0);
+  let targetProgress = 0; // Plain non-reactive variable to avoid Svelte 5 state_unsafe_mutation
   let smoothProgress = $state(0);
+  let ambientOrbitDeg = $state(0);
+  let isHoveringOrbitCard = false;
 
-  // Reference design canvas (1920x1080) — uniformly scaled to fit any landscape desktop viewport
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+  // Reference 1920x1080 stage scaled cleanly to any landscape desktop screen
   const REF_WIDTH = 1920;
   const REF_HEIGHT = 1080;
-
-  // Uniform scale factor preserving exact 1920x1080 proportions on every screen size
   let stageScale = $derived(
     Math.min(viewportWidth / REF_WIDTH, viewportHeight / REF_HEIGHT),
   );
 
-  // Total angular rotation across the entire scroll track (in degrees)
-  const TOTAL_ROTATION_DEG = 450;
+  let p = $derived(clamp01(smoothProgress));
+  let activeStage = $derived(p < 0.32 ? 0 : p < 0.67 ? 1 : 2);
 
-  // Fixed orbital coordinates inside the 1920x1080 reference stage
-  const originX = REF_WIDTH / 2;
-  const originY = REF_HEIGHT + 35;
-  const baseRadius = Math.min(REF_WIDTH * 0.52, REF_HEIGHT * 0.86);
+  // Act 1: 0.00 -> 0.33 (drifts smoothly, holds briefly to read, then transitions out)
+  let act1P = $derived(clamp01(p / 0.33));
+  let act1Opacity = $derived(p < 0.26 ? 1 : clamp01(1 - (p - 0.26) / 0.07));
 
-  // Compute live polar coordinates, opacity, scale for each node
-  interface RenderNode extends OrbitNode {
-    x: number;
-    y: number;
-    angleDeg: number;
-    opacity: number;
-    scale: number;
-    visible: boolean;
-  }
+  // Act 2 + Act 3 unified stage: fades in 0.28 -> 0.34
+  // -> Front-face reading pause (delay đầu Hồi 2): 0.34 -> 0.43
+  // -> Domino 3D flip: 0.43 -> 0.59
+  // -> Back-face reading pause (delay cuối Hồi 2): 0.59 -> 0.66
+  // -> Morph to ArtCraft orbit: 0.66 -> 0.78
+  // -> Act 3 hold & auto-orbit: 0.78 -> 1.00
+  let cardsStageOpacity = $derived(p < 0.28 ? 0 : clamp01((p - 0.28) / 0.06));
 
-  let renderedNodes = $derived.by(() => {
-    const list: RenderNode[] = [];
-    const rot = smoothProgress * TOTAL_ROTATION_DEG;
+  let morphRaw = $derived(clamp01((p - 0.66) / 0.12));
+  let morph = $derived(
+    morphRaw < 0.5
+      ? 4 * morphRaw * morphRaw * morphRaw
+      : 1 - Math.pow(-2 * morphRaw + 2, 3) / 2,
+  );
 
-    for (const node of ALL_NODES) {
-      const angleDeg = node.baseAngle + rot;
-      const rad = (angleDeg * Math.PI) / 180;
-      const r = baseRadius * node.radiusRatio;
+  // Scroll-driven rotation + continuous gentle idle auto-rotation!
+  let scrollOrbitDeg = $derived(clamp01((p - 0.75) / 0.25) * 90);
+  let totalOrbitDeg = $derived(scrollOrbitDeg + ambientOrbitDeg * morph);
 
-      const x = originX + r * Math.cos(rad);
-      const y = originY - r * Math.sin(rad);
+  // Compute live position, 3D flip angle, and depth scale for the 3 hero cards
+  let renderedStoryCards = $derived.by(() => {
+    // Wide ellipse leaving generous ArtCraft-style breathing room for center Logo + Headline + Dual CTA
+    const rx = 640;
+    const ry = 355;
 
-      // Visibility & opacity along the celestial horizon
-      const minAngle = 8;
-      const maxAngle = 172;
+    return STORY_CARDS.map((card, idx) => {
+      // Domino 3D flip starts at p = 0.43 (after a clear front-face hold from 0.34 -> 0.43)
+      const flipStart = 0.43 + idx * 0.045;
+      const flipP = clamp01((p - flipStart) / 0.07);
+      const rotY = flipP * 180;
 
-      let opacity = 0;
-      let scale = 1;
+      // Target orbit coordinates around (0, 0)
+      const deg = card.orbitBaseDeg + totalOrbitDeg;
+      const rad = (deg * Math.PI) / 180;
+      const orbitX = Math.cos(rad) * rx;
+      const orbitY = -Math.sin(rad) * ry;
 
-      if (angleDeg >= minAngle && angleDeg <= maxAngle) {
-        const inFadeSpan = 20;
-        const outFadeSpan = 20;
+      // Seamless morph from horizontal row -> circular/elliptical orbit
+      const x = card.rowX * (1 - morph) + orbitX * morph;
+      const y = 30 * (1 - morph) + orbitY * morph;
 
-        if (angleDeg < minAngle + inFadeSpan) {
-          opacity = (angleDeg - minAngle) / inFadeSpan;
-          scale = 0.9 + opacity * 0.1;
-        } else if (angleDeg > maxAngle - outFadeSpan) {
-          opacity = (maxAngle - angleDeg) / outFadeSpan;
-          scale = 0.9 + opacity * 0.1;
-        } else {
-          opacity = 1;
-          scale = 1;
-        }
-      }
+      // Subtle depth scaling (closer to bottom = slightly larger)
+      const depth = -Math.sin(rad); // -1 at top, +1 at bottom
+      const scale = 1 - morph * 0.1 + morph * depth * 0.04;
+      const zIndex = Math.round(25 + morph * depth * 8);
 
-      list.push({
-        ...node,
-        x,
-        y,
-        angleDeg,
-        opacity: Math.max(0, Math.min(1, opacity)),
-        scale: Math.max(0.88, Math.min(1.04, scale)),
-        visible: opacity > 0.01,
-      });
-    }
-
-    return list;
+      return { ...card, rotY, x, y, scale, zIndex };
+    });
   });
 
-  // Map for fast connection lookup
-  let nodeMap = $derived(new Map(renderedNodes.map((n) => [n.id, n])));
-
-  // Connecting lines
-  let renderedLines = $derived.by(() => {
-    const lines: {
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      opacity: number;
-    }[] = [];
-
-    for (const [fromId, toId] of CONNECTIONS) {
-      const a = nodeMap.get(fromId);
-      const b = nodeMap.get(toId);
-      if (!a || !b) continue;
-
-      const lineOpacity = Math.min(a.opacity, b.opacity) * 0.55;
-      if (lineOpacity <= 0.02) continue;
-
-      lines.push({
-        x1: a.x,
-        y1: a.y,
-        x2: b.x,
-        y2: b.y,
-        opacity: lineOpacity,
-      });
-    }
-
-    return lines;
-  });
-
-  // Which stage is currently dominant at zenith?
-  let activeStage = $derived.by(() => {
-    const rot = smoothProgress * TOTAL_ROTATION_DEG;
-    const targetApex = 90;
-
-    const diff0 = Math.abs(45 + rot - targetApex);
-    const diff1 = Math.abs(-140 + rot - targetApex);
-    const diff2 = Math.abs(-290 + rot - targetApex);
-
-    if (diff0 <= diff1 && diff0 <= diff2) return 0;
-    if (diff1 <= diff0 && diff1 <= diff2) return 1;
-    return 2;
+  // Compute live positions for subtle outer satellites
+  let renderedSatellites = $derived.by(() => {
+    return AMBIENT_SATELLITES.map((sat) => {
+      const deg = sat.baseDeg + totalOrbitDeg * sat.speedMult;
+      const rad = (deg * Math.PI) / 180;
+      return {
+        ...sat,
+        x: Math.cos(rad) * sat.rx,
+        y: -Math.sin(rad) * sat.ry,
+      };
+    });
   });
 
   function handleRecruitClick() {
@@ -572,9 +216,9 @@
     initSmoothScroll();
 
     let st: ScrollTrigger | null = null;
-    let tickerCallback: (() => void) | null = null;
+    let tickerCallback: ((time: number, deltaTime: number) => void) | null = null;
 
-    const teardownParallax = () => {
+    const teardown = () => {
       if (st) {
         st.kill();
         st = null;
@@ -585,42 +229,34 @@
       }
     };
 
-    const setupParallax = () => {
+    const setup = () => {
       if (!trackEl || st) return;
-
-      const computeProgress = (self: ScrollTrigger) => {
-        const H = trackEl ? trackEl.offsetHeight : 5000;
-        const V = window.innerHeight || 900;
-        const stickyDistance = Math.max(1, H - V);
-        const totalDistance = Math.max(1, self.end - self.start); // equals H + V
-        const scrolledIntoSection = self.progress * totalDistance;
-        // At "top bottom": scrolledIntoSection = 0 -> p = -V / stickyDistance
-        // At "top top": scrolledIntoSection = V -> p = 0 (reaches exact starting state)
-        // At "bottom bottom": scrolledIntoSection = H -> p = 1 (reaches exact end state)
-        // At "bottom top": scrolledIntoSection = H + V -> p = 1 + V / stickyDistance (exits smoothly)
-        return (scrolledIntoSection - V) / stickyDistance;
-      };
 
       st = ScrollTrigger.create({
         trigger: trackEl,
-        start: "top bottom",
-        end: "bottom top",
+        start: "top top",
+        end: "bottom bottom",
         onUpdate: (self) => {
-          targetProgress = computeProgress(self);
+          targetProgress = self.progress;
         },
       });
 
-      // Synchronize immediately on load to prevent jumping
-      const initialP = computeProgress(st);
-      targetProgress = initialP;
-      smoothProgress = initialP;
+      targetProgress = st.progress;
+      smoothProgress = st.progress;
 
-      tickerCallback = () => {
+      tickerCallback = (_time: number, deltaTime: number) => {
+        // 1. Smoothly lerp scroll progress
         const diff = targetProgress - smoothProgress;
         if (Math.abs(diff) > 0.0001) {
-          smoothProgress += diff * 0.16;
+          smoothProgress += diff * 0.14;
         } else {
           smoothProgress = targetProgress;
+        }
+
+        // 2. Continuous gentle auto-rotation when in/entering Act 3 (pauses smoothly on card hover)
+        if (smoothProgress > 0.66 && !isHoveringOrbitCard) {
+          const dtSec = Math.min(deltaTime, 50) / 1000;
+          ambientOrbitDeg = (ambientOrbitDeg + dtSec * 6.5) % 360;
         }
       };
 
@@ -631,18 +267,15 @@
     const handleResize = () => {
       viewportWidth = window.innerWidth;
       viewportHeight = window.innerHeight;
-      // Disable on phones and portrait tablets (e.g., iPad portrait 768x1024, 820x1180, 1024x1366)
-      isParallaxDisabled =
-        window.innerWidth < 1024 || window.innerHeight > window.innerWidth;
+      isDesktopParallax =
+        window.innerWidth >= 1024 && window.innerWidth >= window.innerHeight;
 
-      if (isParallaxDisabled) {
-        teardownParallax();
+      if (!isDesktopParallax) {
+        teardown();
       } else if (st) {
         ScrollTrigger.refresh();
       } else {
-        requestAnimationFrame(() => {
-          setupParallax();
-        });
+        requestAnimationFrame(() => setup());
       }
     };
 
@@ -653,447 +286,418 @@
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("orientationchange", handleResize);
-      teardownParallax();
+      teardown();
     };
   });
 </script>
 
-<!-- STICKY PARALLAX SCROLL TRACK — Shown only on landscape desktop screens (>=1024px & width >= height) -->
+<!-- ======================================================================= -->
+<!-- DESKTOP INTERACTIVE 3-ACT PARALLAX + ARTCRAFT ORBITAL CTA FINALE        -->
+<!-- ======================================================================= -->
 <section
   id="cau-chuyen-topsivi"
   bind:this={trackEl}
-  class="{isParallaxDisabled ? 'hidden' : 'hidden lg:block'} relative w-full bg-obsidian-900 text-alabaster-50 select-none"
-  style="height: 520vh; max-height: 5600px;"
+  class="{isDesktopParallax ? 'hidden lg:block' : 'hidden'} relative w-full bg-obsidian-900 text-alabaster-50 select-none"
+  style="height: 580vh; max-height: 6200px;"
 >
-  <!-- Sticky Viewport Canvas (strictly position: sticky without conflicting 'relative') -->
   <div
     class="sticky top-0 h-screen w-full overflow-hidden bg-obsidian-900 bg-organic-grid-dark"
   >
-    <!-- Ambient Orbital Background Glows -->
+    <!-- Ambient Radial Glows (ArtCraft-style soft atmospheric depth) -->
     <div
-      class="pointer-events-none absolute inset-0 transition-transform duration-75"
-      style="transform: translate3d({(0.5 - smoothProgress) * 140}px, {(0.5 -
-        smoothProgress) *
-        50}px, 0);"
+      class="pointer-events-none absolute inset-0"
+      style="transform: translate3d({(0.5 - p) * 120}px, {(0.5 - p) * 40}px, 0);"
     >
       <div
-        class="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-mint/10 blur-[130px]"
+        class="absolute top-1/4 left-1/4 h-[460px] w-[460px] rounded-full bg-mint/[0.08] blur-[150px]"
       ></div>
       <div
-        class="absolute bottom-20 right-1/4 h-80 w-80 rounded-full bg-mint/8 blur-[110px]"
+        class="absolute bottom-1/4 right-1/4 h-[420px] w-[420px] rounded-full bg-mint/[0.07] blur-[140px]"
+      ></div>
+      <div
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[520px] w-[720px] rounded-full bg-mint/[0.06] blur-[160px] transition-opacity duration-500"
+        style="opacity: {morph};"
       ></div>
     </div>
 
-    <!-- PROPORTIONALLY SCALED 1920x1080 ORBITAL STAGE (Anchored bottom-center) -->
+    <!-- PROPORTIONALLY SCALED 1920x1080 STAGE -->
     <div
-      class="absolute bottom-0 left-1/2 overflow-visible"
+      class="absolute left-1/2 top-1/2 overflow-visible"
       style="
         width: {REF_WIDTH}px;
         height: {REF_HEIGHT}px;
-        transform: translateX(-50%) scale({stageScale});
-        transform-origin: bottom center;
+        transform: translate(-50%, -50%) scale({stageScale});
+        transform-origin: center center;
+        perspective: 1400px;
       "
     >
-      <!-- Background Concentric Orbital Guides (Widely spaced tracks) -->
-      <svg
-        class="pointer-events-none absolute inset-0 h-full w-full"
-        style="opacity: 0.18;"
-      >
-        <circle
-          cx={originX}
-          cy={originY}
-          r={baseRadius * 0.46}
-          fill="none"
-          stroke="#70ffaf"
-          stroke-width="1.2"
-        />
-        <circle
-          cx={originX}
-          cy={originY}
-          r={baseRadius * 0.65}
-          fill="none"
-          stroke="#70ffaf"
-          stroke-width="1.2"
-        />
-        <circle
-          cx={originX}
-          cy={originY}
-          r={baseRadius * 0.82}
-          fill="none"
-          stroke="#70ffaf"
-          stroke-width="1.2"
-        />
-        <circle
-          cx={originX}
-          cy={originY}
-          r={baseRadius * 1.0}
-          fill="none"
-          stroke="#70ffaf"
-          stroke-width="1.2"
-        />
-      </svg>
-
-      <!-- MAIN ORBITAL CANVAS: SVG CONNECTIONS + UPRIGHT EXPANDED CARDS -->
-      <div class="pointer-events-none absolute inset-0 z-20 h-full w-full">
-        <!-- Thin, Open Connecting Lines -->
-        <svg class="h-full w-full">
-          {#each renderedLines as line}
-            <line
-              x1={line.x1}
-              y1={line.y1}
-              x2={line.x2}
-              y2={line.y2}
-              stroke="#70ffaf"
-              stroke-width="1.3"
-              stroke-opacity={line.opacity}
-            />
-          {/each}
-        </svg>
-
-        <!-- ALL CARDS: STRICTLY ALWAYS UPRIGHT (rotate(0deg)), FIXED TO 1920x1080 STAGE -->
-        {#each renderedNodes as node (node.id)}
-          {#if node.visible}
+      <!-- =============================================================== -->
+      <!-- HỒI 1: THỰC TRẠNG — CUỘN NGANG ĐA LỚP (Hỗn loạn & Phân mảnh)    -->
+      <!-- =============================================================== -->
+      {#if act1Opacity > 0.01}
+        <div
+          class="absolute inset-0 flex items-center justify-center px-24"
+          style="
+            opacity: {act1Opacity};
+            transform: translate3d(0, 0, {act1P > 0.78 ? (act1P - 0.78) * 1100 : 0}px);
+            pointer-events: {act1Opacity > 0.5 ? 'auto' : 'none'};
+            will-change: transform, opacity;
+          "
+        >
+          <div class="relative max-w-[1520px] w-full grid grid-cols-12 gap-14 items-center">
+            <!-- Left Narrative + Legacy Logos + Pain Cards -->
             <div
-              class="pointer-events-auto absolute w-max flex-shrink-0 select-none"
+              class="col-span-5 space-y-6"
+              style="transform: translate3d({(0.2 - act1P) * 120}px, 0, 0);"
+            >
+              <span class="inline-flex items-center gap-2 rounded-full border border-mint/40 bg-mint/10 px-4 py-1.5 font-mono text-sm font-bold text-mint">
+                01 / 03 • THỰC TRẠNG
+              </span>
+              <h2 class="font-display text-6xl font-black tracking-tight leading-[1.12]">
+                Sinh viên tìm việc giữa <span class="text-mint">ma trận phân mảnh</span>
+              </h2>
+
+              <!-- Legacy platform logos -->
+              <div class="flex items-center gap-4 pt-1">
+                {#each STAGE1_LOGOS as logo}
+                  <div class="flex items-center gap-2.5 rounded-2xl border border-obsidian-600 bg-obsidian-800/90 px-4 py-2.5 shadow-lg">
+                    <div class="h-9 w-9 rounded-xl bg-white p-1.5 flex items-center justify-center">
+                      <img src={url(logo.src)} alt={logo.name} class="h-full w-full object-contain" />
+                    </div>
+                    <span class="font-display text-sm font-bold text-alabaster-100">{logo.name}</span>
+                  </div>
+                {/each}
+              </div>
+
+              <!-- 4 Pain Point Cards -->
+              <div class="grid grid-cols-2 gap-3.5 pt-2">
+                {#each STAGE1_PAINS as pain}
+                  <div class="rounded-2xl border border-mint/40 bg-obsidian-800/90 p-4 backdrop-blur-md">
+                    <p class="font-display text-base font-extrabold text-mint">{pain.title}</p>
+                    <p class="text-sm text-alabaster-300 mt-1 leading-snug">{pain.sub}</p>
+                  </div>
+                {/each}
+              </div>
+            </div>
+
+            <!-- Right Multi-Speed Drifting Social Posts -->
+            <div class="col-span-7 relative h-[620px]">
+              <div
+                class="absolute left-0 top-10 w-[340px] rounded-3xl border-2 border-alabaster-100/85 bg-obsidian-800 p-3 shadow-2xl"
+                style="transform: translate3d({(0.5 - act1P) * 340}px, 0, 0) rotate(-4deg);"
+              >
+                <img
+                  src={url(STAGE1_POSTS[0].src)}
+                  alt={STAGE1_POSTS[0].title}
+                  class="w-full h-[300px] object-cover rounded-2xl"
+                />
+                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
+                  <span class="font-bold text-mint">{STAGE1_POSTS[0].title}</span>
+                  <span class="text-alabaster-400">{STAGE1_POSTS[0].tag}</span>
+                </div>
+              </div>
+
+              <div
+                class="absolute right-4 top-0 w-[340px] rounded-3xl border-2 border-mint/85 bg-obsidian-800 p-3 shadow-mint-glow"
+                style="transform: translate3d({(act1P - 0.5) * 280}px, 0, 0) rotate(3deg);"
+              >
+                <img
+                  src={url(STAGE1_POSTS[1].src)}
+                  alt={STAGE1_POSTS[1].title}
+                  class="w-full h-[300px] object-cover rounded-2xl"
+                />
+                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
+                  <span class="font-bold text-mint">{STAGE1_POSTS[1].title}</span>
+                  <span class="text-alabaster-400">{STAGE1_POSTS[1].tag}</span>
+                </div>
+              </div>
+
+              <div
+                class="absolute left-[220px] bottom-0 w-[340px] rounded-3xl border-2 border-alabaster-200/85 bg-obsidian-800 p-3 shadow-2xl"
+                style="transform: translate3d({(0.5 - act1P) * 180}px, 0, 0) rotate(1.5deg);"
+              >
+                <img
+                  src={url(STAGE1_POSTS[2].src)}
+                  alt={STAGE1_POSTS[2].title}
+                  class="w-full h-[250px] object-cover rounded-2xl"
+                />
+                <div class="flex items-center justify-between px-2 pt-3 font-mono text-xs">
+                  <span class="font-bold text-mint">{STAGE1_POSTS[2].title}</span>
+                  <span class="text-alabaster-400">{STAGE1_POSTS[2].tag}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {/if}
+
+      <!-- =============================================================== -->
+      <!-- HỒI 2 (LẬT 3D DOMINO) -> HỒI 3 (ARTCRAFT ORBITAL + MERGED CTA)  -->
+      <!-- =============================================================== -->
+      {#if cardsStageOpacity > 0.01}
+        <div
+          class="absolute inset-0 flex items-center justify-center"
+          style="
+            opacity: {cardsStageOpacity};
+            pointer-events: {cardsStageOpacity > 0.5 ? 'auto' : 'none'};
+            will-change: opacity;
+          "
+        >
+          <!-- Act 2 Header (fades out cleanly as Act 3 Center Hero emerges!) -->
+          {#if morph < 0.85}
+            <div
+              class="pointer-events-none absolute top-[110px] left-1/2 -translate-x-1/2 text-center w-full max-w-4xl"
               style="
-                left: {node.x}px;
-                top: {node.y}px;
-                opacity: {node.opacity};
-                transform: translate(-50%, -50%) scale({node.scale});
-                will-change: transform, opacity;
-                width: max-content;
+                opacity: {clamp01(1 - morph * 1.4)};
+                transform: translate(-50%, {-morph * 40}px);
               "
             >
-              <!-- 1. JOB POST IMAGE CARD -->
-              {#if node.kind === "post"}
-                {#if node.image}
-                  <div
-                    class="w-80 flex-shrink-0 max-w-none rounded-3xl border-2 border-alabaster-100 bg-obsidian-800 p-2 shadow-2xl overflow-hidden hover:border-mint transition-all duration-200 hover:scale-103"
-                  >
-                    <div
-                      class="relative overflow-hidden rounded-2xl border border-obsidian-700/60 bg-obsidian-900"
-                    >
-                      <img
-                        src={url(node.image)}
-                        alt={node.title}
-                        class="w-full h-auto object-cover block"
-                        loading="lazy"
-                      />
-                    </div>
-                  </div>
-                {:else}
-                  <div
-                    class="w-80 flex-shrink-0 max-w-none rounded-3xl border-2 border-alabaster-200/90 bg-obsidian-800/95 p-5 shadow-2xl backdrop-blur-md transition-all hover:border-mint hover:shadow-mint-glow"
-                  >
-                    <div
-                      class="flex items-center justify-between border-b border-obsidian-600/80 pb-2.5 mb-3"
-                    >
-                      <span
-                        class="font-mono text-xs font-bold text-mint uppercase tracking-wider truncate max-w-[180px] whitespace-nowrap"
-                      >
-                        {node.postSource || node.sub}
-                      </span>
-                      <span class="h-2.5 w-2.5 rounded-full bg-mint flex-shrink-0"
-                      ></span>
-                    </div>
-
-                    <div
-                      class="relative mb-3 h-32 w-full overflow-hidden rounded-2xl border border-dashed border-mint/40 bg-obsidian-900/90 flex flex-col items-center justify-center text-center p-3"
-                    >
-                      <svg
-                        class="h-7 w-7 text-mint/70 mb-1.5 flex-shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="1.8"
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <span
-                        class="font-mono text-sm font-extrabold text-alabaster-50 tracking-tight whitespace-nowrap"
-                      >
-                        {node.title}
-                      </span>
-                      <span
-                        class="font-mono text-[10px] text-alabaster-400 mt-0.5 whitespace-nowrap"
-                      >
-                        [ Placeholder ảnh ]
-                      </span>
-                    </div>
-
-                    <p
-                      class="text-sm leading-relaxed text-alabaster-200 line-clamp-3"
-                    >
-                      {node.postSnippet}
-                    </p>
-                  </div>
-                {/if}
-
-                <!-- 2. PLACEHOLDER WEB SCREENSHOT CARD (Stage 3) -->
-              {:else if node.kind === "screenshot"}
-                <a
-                  href={url(node.link || "/jobs")}
-                  class="block w-80 flex-shrink-0 max-w-none rounded-3xl border-2 border-mint/80 bg-obsidian-800/95 p-5 shadow-mint-glow backdrop-blur-md transition-all hover:scale-104 hover:border-mint"
-                >
-                  <div
-                    class="flex items-center justify-between border-b border-obsidian-600/80 pb-2 mb-2.5"
-                  >
-                    <div class="flex items-center gap-1.5 flex-shrink-0">
-                      <span class="h-2.5 w-2.5 rounded-full bg-mint"></span>
-                      <span class="h-2.5 w-2.5 rounded-full bg-obsidian-600"
-                      ></span>
-                      <span class="h-2.5 w-2.5 rounded-full bg-obsidian-600"
-                      ></span>
-                    </div>
-                    <span
-                      class="font-mono text-xs text-mint font-semibold truncate max-w-[150px] whitespace-nowrap"
-                    >
-                      {node.sub}
-                    </span>
-                  </div>
-
-                  <div
-                    class="relative mb-2.5 h-32 w-full overflow-hidden rounded-2xl border border-dashed border-mint/40 bg-obsidian-900/90 flex flex-col items-center justify-center text-center p-3"
-                  >
-                    <svg
-                      class="h-7 w-7 text-mint mb-1.5 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="1.8"
-                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                      />
-                    </svg>
-                    <span
-                      class="font-display text-sm font-extrabold text-alabaster-50 whitespace-nowrap"
-                    >
-                      {node.title}
-                    </span>
-                    <span
-                      class="font-mono text-[10px] text-mint mt-0.5 whitespace-nowrap"
-                    >
-                      [ Giao diện TopSiVi ]
-                    </span>
-                  </div>
-
-                  <p
-                    class="font-display text-base font-bold text-alabaster-100 truncate whitespace-nowrap"
-                  >
-                    {node.tag || node.sub}
-                  </p>
-                </a>
-
-                <!-- 3. CENTRAL TOPSIVI LOGO EMBLEM (Stage 3 Center) -->
-              {:else if node.kind === "logo"}
-                <div
-                  class="flex flex-col items-center justify-center w-max flex-shrink-0 rounded-3xl border-2 border-mint bg-obsidian-900 px-8 py-5 shadow-mint-glow-lg pulse-mint backdrop-blur-md"
-                >
-                  <svg
-                    class="h-11 w-20"
-                    viewBox="0 0 88 44"
-                    fill="none"
-                  >
-                    <path d="M4 6H38V14H25V38H16V14H4V6Z" fill="#70ffaf" />
-                    <path
-                      d="M45 12C36 12 31 16.5 31 22C31 27.5 37 29.8 43.5 31.5C48.5 32.8 51 34.2 51 37C51 39.8 47.5 41.5 42 41.5C36.5 41.5 32.5 39 31 35.5L24 39.5C27 44.5 33.5 44 42 44C52.5 44 59.5 39 59.5 32C59.5 26 53.5 23 46 21C40.5 19.5 39 18.2 39 16.5C39 14.5 41.5 13.5 45 13.5C48.5 13.5 51.5 15 53.5 17.5L59.5 13C56 10.5 51 12 45 12Z"
-                      fill="#f8faf7"
-                    />
-                    <path
-                      d="M50 6L62 36L74 6H83L66 42H58L41 6H50Z"
-                      fill="#70ffaf"
-                    />
-                  </svg>
-                  <span
-                    class="font-display text-base font-black text-mint tracking-tight mt-1.5 whitespace-nowrap"
-                  >
-                    TopSiVi Hub
-                  </span>
-                </div>
-
-                <!-- 4. CIRCLE HUB (Dịch vụ hỗ trợ) -->
-              {:else if node.kind === "circle"}
-                <a
-                  href={url(node.link || "/services")}
-                  class="flex h-36 w-36 flex-shrink-0 flex-col items-center justify-center rounded-full border-2 border-mint bg-obsidian-800 p-3 text-center shadow-mint-glow hover:bg-mint hover:text-obsidian-900 transition-all"
-                >
-                  <span
-                    class="font-display text-base font-black leading-tight whitespace-nowrap"
-                    >Dịch vụ</span
-                  >
-                  <span
-                    class="font-display text-base font-black leading-tight whitespace-nowrap"
-                    >hỗ trợ</span
-                  >
-                </a>
-
-                <!-- 5. MIND-MAP QUESTION / SOLUTION HUB -->
-              {:else if node.kind === "hub"}
-                <div
-                  class="w-max flex-shrink-0 rounded-3xl border-2 border-mint bg-obsidian-800/95 px-8 py-4 shadow-mint-glow backdrop-blur-md"
-                >
-                  <span
-                    class="font-display text-lg font-black text-mint whitespace-nowrap"
-                  >
-                    {node.title}
-                  </span>
-                </div>
-
-                <!-- 6. PAIN POINT PROBLEM NODE -->
-              {:else if node.kind === "problem"}
-                <div
-                  class="w-max flex-shrink-0 rounded-3xl border-2 border-mint/80 bg-obsidian-800/95 px-6 py-4 shadow-xl backdrop-blur-md"
-                >
-                  <span
-                    class="font-display text-base font-extrabold text-mint block leading-tight whitespace-nowrap"
-                  >
-                    {node.title}
-                  </span>
-                  {#if node.sub}
-                    <span
-                      class="text-sm text-alabaster-200 block leading-snug mt-1 whitespace-nowrap"
-                    >
-                      {node.sub}
-                    </span>
-                  {/if}
-                </div>
-
-                <!-- 7. PLATFORM BADGE -->
-              {:else if node.kind === "badge"}
-                {#if node.logo}
-                  <div
-                    class="flex flex-col items-center group w-max flex-shrink-0"
-                  >
-                    <div
-                      class="flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-alabaster-100 bg-white p-3 shadow-2xl transition-all duration-200 group-hover:scale-108 group-hover:border-mint group-hover:shadow-mint-glow"
-                    >
-                      <img
-                        src={url(node.logo)}
-                        alt={node.title}
-                        class="h-full w-full object-contain"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span
-                      class="font-display text-sm font-extrabold text-alabaster-100 tracking-tight block text-center mt-2 group-hover:text-mint transition-colors whitespace-nowrap"
-                    >
-                      {node.title}
-                    </span>
-                  </div>
-                {:else if node.link}
-                  <a
-                    href={url(node.link)}
-                    class="block w-max flex-shrink-0 rounded-2xl border-2 border-alabaster-200/90 bg-obsidian-800/95 px-6 py-3.5 shadow-xl hover:border-mint transition-colors backdrop-blur-md"
-                  >
-                    <span
-                      class="font-display text-base font-extrabold text-alabaster-50 block leading-tight whitespace-nowrap"
-                    >
-                      {node.title}
-                    </span>
-                    {#if node.sub}
-                      <span
-                        class="font-mono text-xs text-mint block leading-tight mt-0.5 whitespace-nowrap"
-                      >
-                        {node.sub}
-                      </span>
-                    {/if}
-                  </a>
-                {:else}
-                  <div
-                    class="w-max flex-shrink-0 rounded-2xl border-2 border-alabaster-200/90 bg-obsidian-800/95 px-6 py-3.5 shadow-xl backdrop-blur-md"
-                  >
-                    <span
-                      class="font-display text-base font-extrabold text-alabaster-50 block leading-tight whitespace-nowrap"
-                    >
-                      {node.title}
-                    </span>
-                    {#if node.sub}
-                      <span
-                        class="font-mono text-xs text-alabaster-300 block leading-tight mt-0.5 whitespace-nowrap"
-                      >
-                        {node.sub}
-                      </span>
-                    {/if}
-                  </div>
-                {/if}
-
-                <!-- 8. CONCEPT LEAF -->
-              {:else}
-                {#if node.link}
-                  <a
-                    href={url(node.link)}
-                    class="block w-max flex-shrink-0 rounded-2xl border border-mint/60 bg-obsidian-800/90 px-5 py-3 shadow-md hover:bg-mint hover:text-obsidian-900 transition-colors backdrop-blur-md"
-                  >
-                    <span
-                      class="font-display text-sm font-bold block leading-tight whitespace-nowrap"
-                      >{node.title}</span
-                    >
-                    {#if node.sub}
-                      <span
-                        class="text-xs text-alabaster-300 block leading-tight mt-0.5 whitespace-nowrap"
-                        >{node.sub}</span
-                      >
-                    {/if}
-                  </a>
-                {:else}
-                  <div
-                    class="w-max flex-shrink-0 rounded-2xl border border-alabaster-200/80 bg-obsidian-800/90 px-5 py-3 shadow-md backdrop-blur-md"
-                  >
-                    <span
-                      class="font-display text-sm font-bold text-alabaster-50 block leading-tight whitespace-nowrap"
-                      >{node.title}</span
-                    >
-                    {#if node.sub}
-                      <span
-                        class="text-xs text-alabaster-300 block leading-tight mt-0.5 whitespace-nowrap"
-                        >{node.sub}</span
-                      >
-                    {/if}
-                  </div>
-                {/if}
-              {/if}
+              <span class="inline-flex items-center gap-2 rounded-full border border-mint/40 bg-mint/10 px-4 py-1.5 font-mono text-sm font-bold text-mint mb-3">
+                02 / 03 • SUY NGHĨ
+              </span>
+              <h2 class="font-display text-6xl font-black tracking-tight">
+                Lật ngược <span class="text-mint">3 nút thắt</span> thị trường
+              </h2>
             </div>
           {/if}
-        {/each}
-      </div>
 
-      <!-- BOTTOM CENTER HEMISPHERE / DOME (Anchored at bottom center of 1920x1080 stage) -->
-      <div
-        class="pointer-events-auto absolute inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end"
-      >
-        <div
-          class="relative flex h-48 w-[480px] flex-col items-center justify-center rounded-t-full border-t-2 border-x-2 border-mint bg-obsidian-800/95 px-8 pt-6 text-center shadow-[0_-20px_60px_rgba(112,255,175,0.22)] backdrop-blur-md"
-        >
-          <span
-            class="font-mono text-xs font-bold uppercase tracking-widest text-mint mb-1.5"
-          >
-            0{activeStage + 1} / 03
-          </span>
+          <!-- WIDE CONCENTRIC ARTCRAFT-STYLE ORBITAL RINGS + BEAMS -->
+          {#if morph > 0.02}
+            <svg
+              class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              viewBox="-960 -540 1920 1080"
+              style="opacity: {morph};"
+            >
+              <defs>
+                <linearGradient id="orbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#70ffaf" stop-opacity="0.55" />
+                  <stop offset="50%" stop-color="#47e690" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#70ffaf" stop-opacity="0.45" />
+                </linearGradient>
+                <linearGradient id="orbitGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#adf0cb" stop-opacity="0.35" />
+                  <stop offset="50%" stop-color="#70ffaf" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#179954" stop-opacity="0.3" />
+                </linearGradient>
+              </defs>
 
-          <!-- Active Stage Title in the Dome -->
-          <h2
-            class="font-display text-5xl font-black tracking-tight text-alabaster-50 transition-all duration-300"
-          >
-            {stageMeta[activeStage].title}
-          </h2>
+              <!-- Inner subtle ring around center Hero + CTA -->
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="430"
+                ry="230"
+                fill="none"
+                stroke="#70ffaf"
+                stroke-width="1"
+                stroke-opacity="0.14"
+              />
+              <!-- Main Hero Card Orbit Ring -->
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="640"
+                ry="355"
+                fill="none"
+                stroke="url(#orbitGrad1)"
+                stroke-width="1.8"
+              />
+              <!-- Outer Ambient Ring 1 -->
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="750"
+                ry="425"
+                fill="none"
+                stroke="url(#orbitGrad2)"
+                stroke-width="1.2"
+                stroke-dasharray="6 10"
+              />
+              <!-- Outer Ambient Ring 2 -->
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="870"
+                ry="490"
+                fill="none"
+                stroke="#70ffaf"
+                stroke-width="1"
+                stroke-opacity="0.09"
+              />
+            </svg>
+
+            <!-- SUBTLE OUTER FLOATING SATELLITE PILLS (ArtCraft-style ambient icons) -->
+            {#each renderedSatellites as sat}
+              <div
+                class="pointer-events-none absolute left-1/2 top-1/2 rounded-full border border-mint/25 bg-obsidian-800/75 px-4 py-1.5 font-mono text-xs font-semibold text-mint/70 backdrop-blur-sm whitespace-nowrap"
+                style="
+                  transform: translate(calc(-50% + {sat.x}px), calc(-50% + {sat.y}px));
+                  opacity: {morph * 0.72};
+                "
+              >
+                ✦ {sat.label}
+              </div>
+            {/each}
+
+            <!-- ========================================================= -->
+            <!-- ARTCRAFT-STYLE CENTERPIECE: LOGO + HEADLINE + MERGED CTA  -->
+            <!-- ========================================================= -->
+            <div
+              class="absolute left-1/2 top-1/2 z-30 w-[760px] text-center"
+              style="
+                transform: translate(-50%, -50%) scale({0.82 + morph * 0.18});
+                opacity: {morph};
+                pointer-events: {morph > 0.55 ? 'auto' : 'none'};
+                will-change: transform, opacity;
+              "
+            >
+              <!-- Center Brand Logo -->
+              <div class="inline-flex items-center justify-center mb-5">
+                <img
+                  src={url("/topsivi.png")}
+                  alt="TopSiVi"
+                  class="h-16 w-auto object-contain drop-shadow-[0_0_28px_rgba(112,255,175,0.45)]"
+                />
+              </div>
+
+              <!-- Bold ArtCraft-style Headline -->
+              <h2 class="font-display text-5xl font-black tracking-tight text-alabaster-50 leading-[1.15]">
+                Nền tảng việc làm phân tầng cho sinh viên.
+              </h2>
+
+              <p class="mt-4 mx-auto max-w-xl text-base text-alabaster-300 leading-relaxed">
+                TopSiVi kết nối sinh viên tài năng với doanh nghiệp minh bạch — chuẩn hóa lộ trình từ Part-time, Thực tập có dấu mộc đến Fresher.
+              </p>
+
+              <!-- MERGED DUAL CTA BUTTONS ("Tìm việc ngay" & "Đăng tuyển ngay") -->
+              <div class="mt-8 flex items-center justify-center gap-4">
+                <a
+                  href={url("/jobs")}
+                  class="group inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-mint bg-mint px-8 py-4 font-display text-lg font-extrabold text-obsidian-900 shadow-mint-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-mint-400"
+                >
+                  <span>Tìm việc ngay</span>
+                  <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                </a>
+
+                <button
+                  type="button"
+                  onclick={handleRecruitClick}
+                  class="group inline-flex min-w-[220px] items-center justify-center gap-3 rounded-2xl border-2 border-alabaster-200/80 bg-obsidian-800/90 px-8 py-4 font-display text-lg font-extrabold text-alabaster-50 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-mint hover:text-mint"
+                >
+                  <span>Đăng tuyển ngay</span>
+                  <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                </button>
+              </div>
+
+              <!-- Trust Meta Strip (like ArtCraft's bottom spec bar) -->
+              <div class="mt-7 flex items-center justify-center gap-4 font-mono text-xs font-semibold uppercase tracking-wider text-alabaster-400">
+                <span class="text-mint">0đ cọc</span>
+                <span>•</span>
+                <span>100% Xác minh MST</span>
+                <span>•</span>
+                <span>Cam kết dấu mộc</span>
+                <span>•</span>
+                <span>327+ Trường ĐH</span>
+              </div>
+            </div>
+          {/if}
+
+          <!-- =========================================================== -->
+          <!-- THE 3 HERO CARDS: FLIP IN PLACE (ACT 2) -> AUTO-ORBIT (ACT 3) -->
+          <!-- =========================================================== -->
+          {#each renderedStoryCards as card (card.num)}
+            <div
+              class="absolute left-1/2 top-1/2 w-[355px] h-[250px]"
+              role="group"
+              onmouseenter={() => (isHoveringOrbitCard = true)}
+              onmouseleave={() => (isHoveringOrbitCard = false)}
+              style="
+                transform: translate(calc(-50% + {card.x}px), calc(-50% + {card.y}px)) scale({card.scale});
+                z-index: {card.zIndex};
+                perspective: 1100px;
+                will-change: transform;
+              "
+            >
+              <div
+                class="relative h-full w-full"
+                style="transform-style: preserve-3d; transform: rotateY({card.rotY}deg); will-change: transform;"
+              >
+                <!-- FRONT FACE: Problem (Act 2 before flip) -->
+                <div
+                  class="absolute inset-0 rounded-3xl border-2 border-obsidian-600 bg-obsidian-800 p-6 flex flex-col justify-between shadow-2xl"
+                  style="backface-visibility: hidden; -webkit-backface-visibility: hidden; opacity: {card.rotY >= 90 ? 0 : 1};"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full border border-alabaster-400/30 bg-obsidian-900 px-3 py-1 font-mono text-xs font-bold text-alabaster-300">
+                      ✕ {card.frontTag}
+                    </span>
+                    <span class="font-mono text-sm font-bold text-obsidian-500">{card.num}</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display text-2xl font-black text-alabaster-100 leading-tight">
+                      {card.frontTitle}
+                    </h3>
+                    <p class="text-sm text-alabaster-400 mt-2 leading-relaxed">
+                      {card.frontSub}
+                    </p>
+                  </div>
+                  <span class="font-mono text-xs text-alabaster-400">
+                    Cuộn tiếp để lật giải pháp ↻
+                  </span>
+                </div>
+
+                <!-- BACK FACE: Solution Product Card (Act 2 flipped -> Auto-orbiting around TopSiVi in Act 3!) -->
+                <a
+                  href={url(card.link)}
+                  class="group absolute inset-0 rounded-3xl border-2 border-mint/85 bg-obsidian-900 p-6 flex flex-col justify-between shadow-mint-glow hover:border-mint hover:bg-obsidian-800 transition-colors"
+                  style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); opacity: {card.rotY < 90 ? 0 : 1};"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-mint px-3 py-1 font-mono text-[11px] font-black text-obsidian-900">
+                      ✓ {card.backTag}
+                    </span>
+                    <span class="font-mono text-sm font-bold text-mint">{card.num}</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display text-2xl font-black text-mint leading-tight">
+                      {card.backTitle}
+                    </h3>
+                    <p class="text-sm text-alabaster-200 mt-2 leading-relaxed">
+                      {card.backSub}
+                    </p>
+                  </div>
+                  <div class="flex items-center justify-between font-mono text-xs font-bold text-mint">
+                    <span>Khám phá ngay</span>
+                    <span class="transition-transform group-hover:translate-x-1">→</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          {/each}
         </div>
-      </div>
+      {/if}
+    </div>
+
+    <!-- Subtle Bottom-Right Stage Index (ArtCraft-style minimal corner nav) -->
+    <div class="pointer-events-none absolute bottom-7 right-8 z-40 flex flex-col items-end gap-1 font-mono text-[11px] tracking-widest uppercase">
+      <span class="{activeStage === 0 ? 'text-mint font-bold' : 'text-alabaster-400/50'} transition-colors">
+        01 • Thực trạng
+      </span>
+      <span class="{activeStage === 1 ? 'text-mint font-bold' : 'text-alabaster-400/50'} transition-colors">
+        02 • Suy nghĩ
+      </span>
+      <span class="{activeStage === 2 ? 'text-mint font-bold' : 'text-alabaster-400/50'} transition-colors">
+        03 • Sản phẩm
+      </span>
     </div>
   </div>
 </section>
 
-<!-- =============================================================== -->
-<!-- FINAL CALL TO ACTION SECTION (Matches Sketch 5 before Footer)   -->
-<!-- =============================================================== -->
+<!-- ======================================================================= -->
+<!-- MOBILE / PORTRAIT FALLBACK (Exact original CTA section as before)       -->
+<!-- ======================================================================= -->
 <section
-  class="relative border-t border-obsidian-700 bg-obsidian-900 py-20 sm:py-28 text-alabaster-50 overflow-hidden"
+  class="{isDesktopParallax ? 'block lg:hidden' : 'block'} relative border-t border-obsidian-700 bg-obsidian-900 py-20 sm:py-28 text-alabaster-50 overflow-hidden"
 >
   <div
     class="pointer-events-none absolute inset-0 bg-organic-dots-dark opacity-40"
